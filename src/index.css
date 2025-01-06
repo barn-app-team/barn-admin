@@ -1,0 +1,165 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary-color-2: #f2f8fe;
+  --primary-color: #4285f4;
+  --primary-color-200: #fa9874;
+  --primary-color-300: #f77a4a;
+  --primary-color-600: #cc400c;
+  --primary-color-800: #8f2802;
+  --primary-text-color: #1a1a21;
+
+  --grey-color: #667185;
+  --grey-color-200: #e4e7ec;
+  --grey-color-300: #d0d5dd;
+  --grey-color-400: #98a2b3;
+  --grey-color-500: #667185;
+  --grey-color-600: #475367;
+  --grey-color-800: #1d2739;
+  --grey-color-900: #101928;
+}
+
+body {
+  font-size: 14px;
+  font-family: "Inter", sans-serif;
+  line-height: 1.6;
+  overflow: scroll;
+  color: var(--primary-text-color);
+}
+
+body,
+button,
+input {
+  letter-spacing: 0.5px;
+}
+
+main {
+  background-color: #f7f9fc;
+
+  height: 100vh;
+  overflow: scroll;
+}
+
+.outlet-container {
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: 20px 10px;
+}
+
+@media screen and (min-width: 768px) {
+  .outlet-container {
+    padding: 30px 20px;
+  }
+}
+
+.mantine-1pbsed9[data-active] {
+  border-color: var(--primary-color-200);
+}
+
+@media (hover: hover) {
+  .mantine-1pbsed9[data-active]:hover {
+    border-color: var(--primary-color-200);
+  }
+}
+
+.mantine-Input-input:focus,
+.mantine-Input-input:focus-within {
+  outline: none;
+  border-color: var(--primary-color-200);
+}
+
+.mantine-1xjrkwx thead tr th {
+  border-bottom: none;
+}
+
+.table-head {
+  color: #344054 !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+
+.table-data {
+  font-size: 14px !important;
+  font-weight: 400;
+  color: #737b7b;
+}
+
+td span {
+  width: max-content;
+  display: block;
+}
+
+@media screen and (max-width: 768px) {
+  .mantine-1u794tf {
+    width: max-content !important;
+  }
+}
+
+.active {
+  background: var(--primary-color-2);
+  color: #101928;
+  border-radius: 5px;
+  font-weight: 500;
+}
+
+.active:hover {
+  color: #101928;
+}
+
+.active svg {
+  color: var(--primary-color);
+}
+
+.mantine-1r637us {
+  height: 3rem;
+}
+
+/* INPUTS */
+.mantine-p5pa4n:focus,
+.mantine-p5pa4n:focus-within,
+.mantine-16rkyyd:focus,
+.mantine-16rkyyd:focus-within,
+.mantine-1052u1r:focus,
+.mantine-1052u1r:focus-within {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.pincode-input-container {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-top: 1rem;
+}
+
+/* CHECKBOX */
+.mantine-Checkbox-label {
+  color: var(--primary-text-color);
+  font-weight: 500;
+}
+
+.mantine-Checkbox-input:checked,
+input:checked + .mantine-276wpn {
+  background-color: #f56630;
+  border-color: #f56630;
+}
+
+/*  */
+td {
+  border: none !important;
+}
+
+td span,
+th {
+  width: max-content !important;
+}
+
+/* td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+} */
