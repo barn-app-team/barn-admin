@@ -5,6 +5,8 @@ import { QueryError } from "../components/Platform/QueryError";
 import { Details } from "../components/Platform/Details";
 import formatCurrency from "../util/formatCurrency";
 import { formatDate } from "../util/formatDate";
+import StatusBadge from "../components/StatusBadge";
+import { formatLabel } from "../util/formatLabel";
 const TransactionDetails = () => {
   const { id = "" } = useParams();
   const { data, isLoading, error, refetch } = usePlatformTransactionQuery(id);
@@ -17,15 +19,18 @@ const TransactionDetails = () => {
       title="Transaction details"
       back="/transactions"
       fields={[
-        ["ID", transaction.id],
+        ["Transaction ID", <code>{transaction.id}</code>],
         ["User", transaction.user?.name],
         ["Email", transaction.user?.email],
         ["Barn", transaction.barn?.name],
-        ["Type", transaction.type],
-        ["Channel", transaction.channel],
+        ["Type", <StatusBadge value={transaction.type} />],
+        [
+          "Channel",
+          transaction.channel ? formatLabel(transaction.channel) : null,
+        ],
         ["Amount", formatCurrency(transaction.amount)],
-        ["Status", transaction.status],
-        ["Description", transaction.description],
+        ["Status", <StatusBadge value={transaction.status} />],
+        ["Description", transaction.description, true],
         ["Created", formatDate(transaction.created_at, true)],
       ]}
     />

@@ -1,5 +1,11 @@
-import { Button, TextInput } from "@mantine/core";
+import { Button, Modal, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import {
+  IconDeviceFloppy,
+  IconPencil,
+  IconUserOff,
+  IconX,
+} from "@tabler/icons-react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Loading from "../components/Loading";
@@ -18,6 +24,9 @@ import { apiError } from "../util/apiError";
 import formatCurrency from "../util/formatCurrency";
 import { formatDate } from "../util/formatDate";
 import { usePermission } from "../app/hooks";
+import ConfirmationDialog from "../components/ConfirmationDialog";
+import StatusBadge from "../components/StatusBadge";
+import { formatLabel } from "../util/formatLabel";
 
 type UserForm = {
   first_name: string;
@@ -47,6 +56,8 @@ function UserDetailsContent({ user }: { user: PlatformUserDetails }) {
   const canEdit = usePermission("edit-users");
   const canDelete = usePermission("delete-users");
   const [form, setForm] = useState(() => formFromUser(user));
+  const [editing, setEditing] = useState(false);
+  const [deactivating, setDeactivating] = useState(false);
   const [update, { isLoading: isSaving }] = useUpdatePlatformUserMutation();
   const [deactivate, { isLoading: isDeactivating }] =
     useDeactivatePlatformUserMutation();
@@ -64,6 +75,7 @@ function UserDetailsContent({ user }: { user: PlatformUserDetails }) {
         data: { ...form, phone: form.phone || undefined },
       }).unwrap();
       setForm(formFromUser(response.data));
+      setEditing(false);
       notifications.show({ color: "green", message: response.message });
     } catch (error) {
       notifications.show({ color: "red", message: apiError(error) });
@@ -71,11 +83,6 @@ function UserDetailsContent({ user }: { user: PlatformUserDetails }) {
   };
 
   const deactivateUser = async () => {
-    const confirmed = window.confirm(
-      "Deactivate this user? Their account will be disabled and can be restored from the users list.",
-    );
-    if (!confirmed) return;
-
     try {
       const response = await deactivate(user.id).unwrap();
       notifications.show({ color: "green", message: response.message });
@@ -92,8 +99,20 @@ function UserDetailsContent({ user }: { user: PlatformUserDetails }) {
       fields={[
         ["Email", user.email],
         ["Phone", user.phone],
-        ["Email verified", user.email_verified ? "Yes" : "No"],
-        ["KYC verified", user.kyc_verified ? "Yes" : "No"],
+        [
+          "Email verification",
+          <StatusBadge
+            value={user.email_verified ? "verified" : "unverified"}
+            label={user.email_verified ? "Verified" : "Not verified"}
+          />,
+        ],
+        [
+          "KYC verification",
+          <StatusBadge
+            value={user.kyc_verified ? "verified" : "unverified"}
+            label={user.kyc_verified ? "Verified" : "Not verified"}
+          />,
+        ],
         [
           "Wallet balance",
           user.wallet_balance == null
@@ -107,13 +126,42 @@ function UserDetailsContent({ user }: { user: PlatformUserDetails }) {
         ["Barns", user.barns_count],
         ["Joined", formatDate(user.created_at, true)],
       ]}
+      actions={
+        (canEdit || canDelete) && (
+          <div className="flex gap-2">
+            {canEdit && (
+              <Button
+                leftIcon={<IconPencil size={16} aria-hidden="true" />}
+                onClick={() => {
+                  setForm(formFromUser(user));
+                  setEditing(true);
+                }}
+              >
+                Edit user
+              </Button>
+            )}
+            {canDelete && (
+              <Button
+                color="red"
+                variant="outline"
+                leftIcon={<IconUserOff size={16} aria-hidden="true" />}
+                onClick={() => setDeactivating(true)}
+              >
+                Deactivate user
+              </Button>
+            )}
+          </div>
+        )
+      }
     >
-      {canEdit && (
-        <form
-          onSubmit={(event) => void save(event)}
-          className="space-y-4 rounded-xl bg-white p-6"
-        >
-          <h2 className="font-bold">Edit user</h2>
+      <Modal
+        opened={editing}
+        onClose={() => setEditing(false)}
+        title="Edit user"
+        size="lg"
+        centered
+      >
+        <form onSubmit={(event) => void save(event)} className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             {fields.map((field) => (
               <TextInput
@@ -129,7 +177,7 @@ function UserDetailsContent({ user }: { user: PlatformUserDetails }) {
                         ? "email"
                         : "tel"
                 }
-                label={field.replace("_", " ")}
+                label={formatLabel(field)}
                 spellCheck={field === "email" ? false : undefined}
                 type={
                   field === "email"
@@ -145,32 +193,51 @@ function UserDetailsContent({ user }: { user: PlatformUserDetails }) {
               />
             ))}
           </div>
-          <Button type="submit" loading={isSaving}>
-            Save changes
-          </Button>
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="default"
+              disabled={isSaving}
+              leftIcon={<IconX size={16} aria-hidden="true" />}
+              onClick={() => setEditing(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              loading={isSaving}
+              leftIcon={<IconDeviceFloppy size={16} aria-hidden="true" />}
+            >
+              Save changes
+            </Button>
+          </div>
         </form>
-      )}
-      {canDelete && (
-        <Button
-          color="red"
-          loading={isDeactivating}
-          variant="outline"
-          onClick={() => void deactivateUser()}
-        >
-          Deactivate user
-        </Button>
-      )}
+      </Modal>
+
+      <ConfirmationDialog
+        opened={deactivating}
+        title="Deactivate user"
+        confirmLabel="Deactivate user"
+        confirmColor="red"
+        confirmIcon={<IconUserOff size={16} aria-hidden="true" />}
+        loading={isDeactivating}
+        onClose={() => setDeactivating(false)}
+        onConfirm={() => void deactivateUser()}
+      >
+        Deactivate this user? Their account will be disabled and can be restored
+        from the users list.
+      </ConfirmationDialog>
       <h2 className="font-bold">Recent transactions</h2>
-      <div className="rounded-xl bg-white p-4">
+      <div className="admin-panel p-4">
         {user.recent_transactions.length ? (
           user.recent_transactions.map((transaction) => (
             <div
               key={transaction.id}
-              className="flex justify-between border-b py-3"
+              className="flex justify-between border-b border-gray-200 py-3 last:border-b-0"
             >
-              <span>
-                {transaction.type} · {transaction.status}
-              </span>
+              <div className="flex items-center gap-2">
+                <span>{formatLabel(transaction.type)}</span>
+                <StatusBadge value={transaction.status} />
+              </div>
               <span>{formatCurrency(transaction.amount)}</span>
             </div>
           ))
