@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { createBrowserRouter } from "react-router-dom";
 import type { ComponentType } from "react";
 import Protected from "../components/Auth/Protected";
 import Login from "../pages/login";
@@ -55,7 +55,6 @@ const router = createBrowserRouter([
         path: "teams/new",
         lazy: lazyPage(() => import("../pages/invite-team-member")),
       },
-      { path: "teams/invite", element: <Navigate to="/teams/new" replace /> },
       {
         path: "teams/:id",
         lazy: lazyPage(() => import("../pages/team-member-details")),
