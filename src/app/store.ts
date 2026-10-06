@@ -1,20 +1,18 @@
 import { configureStore } from "@reduxjs/toolkit";
+import { setupListeners } from "@reduxjs/toolkit/query";
 import authReducer from "../features/authSlice";
 import { api } from "../services/api";
-import toggleSidebarReducer from "../features/toggleSidebarSlice";
-import maintenanceReducer from "../features/maintenanceSlice";
 
 const store = configureStore({
   reducer: {
     [api.reducerPath]: api.reducer,
     auth: authReducer,
-    toggleSidebar: toggleSidebarReducer,
-    maintenance: maintenanceReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(api.middleware),
-  devTools: true,
 });
+
+setupListeners(store.dispatch);
 
 export default store;
 

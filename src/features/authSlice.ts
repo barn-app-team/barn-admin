@@ -1,41 +1,41 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import type { Admin } from "../services/platformTypes";
+import { readStoredSession } from "../services/sessionStorage";
 
 export interface AuthState {
-  user: User | null;
+  user: Admin | null;
   token: string | null;
   isAuthenticated: boolean;
 }
 
-const token = JSON.parse(localStorage.getItem("token") as string);
-const user = JSON.parse(localStorage.getItem("user") as string);
-
-const initialState: AuthState = {
-  user: user ?? null,
-  token: token ?? "",
-  isAuthenticated: (!!token && !!user) ?? false,
-};
+const storedSession = readStoredSession();
+const initialState: AuthState = storedSession
+  ? { ...storedSession, isAuthenticated: true }
+  : { user: null, token: null, isAuthenticated: false };
 
 const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
-    setAuthState: (state, action: PayloadAction<User | null>) => {
-      state.user = action.payload;
-      state.isAuthenticated = !!action.payload;
+    setSession: (
+      state,
+      action: PayloadAction<{ token: string; user: Admin }>,
+    ) => {
+      state.token = action.payload.token;
+      state.user = action.payload.user;
+      state.isAuthenticated = true;
     },
-    logout: (state) => {
+    updateAdmin: (state, action: PayloadAction<Admin>) => {
+      state.user = action.payload;
+      state.isAuthenticated = !!state.token;
+    },
+    clearSession: (state) => {
       state.user = null;
       state.isAuthenticated = false;
       state.token = null;
-      localStorage.removeItem("user");
-      localStorage.removeItem("token");
-    },
-    setToken: (state, action: PayloadAction<string>) => {
-      state.token = action.payload;
     },
   },
 });
 
-export const { setAuthState, logout, setToken } = authSlice.actions;
-
+export const { setSession, updateAdmin, clearSession } = authSlice.actions;
 export default authSlice.reducer;

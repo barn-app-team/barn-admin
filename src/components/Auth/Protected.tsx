@@ -1,33 +1,29 @@
-import React, { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "../../app/store";
+import { useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { useGetMaintenanceStatusQuery } from "../../services/authApi";
-import { setMaintenanceState } from "../../features/maintenanceSlice";
-import useAutoLogout from "../../hooks/useAutoLogout";
+import { useAppDispatch, useAppSelector } from "../../app/hooks";
+import { updateAdmin } from "../../features/authSlice";
+import { useProfileQuery } from "../../services/authApi";
+import { storeAdmin } from "../../services/sessionStorage";
+import Loading from "../Loading";
+import { QueryError } from "../Platform/QueryError";
 
-type Props = {
-  children: JSX.Element;
-};
-
-const Protected: React.FC<Props> = ({ children }) => {
-  useAutoLogout(600000);
-  const dispatch = useDispatch();
-  const location = useLocation().pathname;
-  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
-
-  const { data } = useGetMaintenanceStatusQuery();
+const Protected = ({ children }: { children: JSX.Element }) => {
+  const dispatch = useAppDispatch();
+  const location = useLocation();
+  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
+  const { data, isLoading, error, refetch } = useProfileQuery(undefined, {
+    skip: !isAuthenticated,
+  });
   useEffect(() => {
-    if (!data) return;
-
-    dispatch(setMaintenanceState(data.data.maintenance_mode_status));
+    if (data) {
+      storeAdmin(data.data);
+      dispatch(updateAdmin(data.data));
+    }
   }, [data, dispatch]);
-
-  return isAuthenticated ? (
-    children
-  ) : (
-    <Navigate to="/login" state={{ from: location }} replace />
-  );
+  if (!isAuthenticated)
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  if (isLoading) return <Loading />;
+  if (error) return <QueryError error={error} retry={refetch} />;
+  return children;
 };
-
 export default Protected;
