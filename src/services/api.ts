@@ -26,11 +26,10 @@ const customBaseQuery: BaseQueryFn<
 > = async (args, queryApi, extraOptions) => {
   const token = (queryApi.getState() as RootState).auth.token;
   const result = await baseQuery(args, queryApi, extraOptions);
-  const url = typeof args === "string" ? args : args.url;
   // Invalid login credentials must leave the sign-in form available.
   if (
     result.error?.status === 401 &&
-    !url.endsWith("/login") &&
+    queryApi.endpoint !== "platformLogin" &&
     token === (queryApi.getState() as RootState).auth.token
   ) {
     clearStoredSession();

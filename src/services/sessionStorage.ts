@@ -8,50 +8,26 @@ type StoredSession = {
   user: Admin;
 };
 
-function isStringList(value: unknown): value is string[] {
-  return (
-    Array.isArray(value) && value.every((item) => typeof item === "string")
-  );
-}
-
-function isAdmin(value: unknown): value is Admin {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "id" in value &&
-    typeof value.id === "number" &&
-    "name" in value &&
-    typeof value.name === "string" &&
-    "email" in value &&
-    typeof value.email === "string" &&
-    "roles" in value &&
-    isStringList(value.roles) &&
-    "permissions" in value &&
-    isStringList(value.permissions)
-  );
-}
-
 export function clearStoredSession(): void {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
 }
 
 export function readStoredSession(): StoredSession | null {
+  const storedToken = localStorage.getItem(TOKEN_KEY);
+  const storedUser = localStorage.getItem(USER_KEY);
+
+  if (!storedToken || !storedUser) return null;
+
   try {
-    const token: unknown = JSON.parse(
-      localStorage.getItem(TOKEN_KEY) ?? "null",
-    );
-    const user: unknown = JSON.parse(localStorage.getItem(USER_KEY) ?? "null");
-
-    if (typeof token === "string" && token && isAdmin(user)) {
-      return { token, user };
-    }
+    return {
+      token: JSON.parse(storedToken) as string,
+      user: JSON.parse(storedUser) as Admin,
+    };
   } catch {
-    // Invalid persisted data is cleared below.
+    clearStoredSession();
+    return null;
   }
-
-  clearStoredSession();
-  return null;
 }
 
 export function storeSession(session: StoredSession): void {
