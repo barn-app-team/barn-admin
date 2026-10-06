@@ -170,12 +170,12 @@ const managementApi = api.injectEndpoints({
         "Dashboard",
       ],
     }),
-    systemConfigs: builder.query<SystemConfig[], void>({
+    systemConfigs: builder.query<ApiResponse<SystemConfig[]>, void>({
       query: () => `${MANAGEMENT_API_PATH}/configs`,
       providesTags: [{ type: "Config", id: "LIST" }],
     }),
     createSystemConfig: builder.mutation<
-      SystemConfig,
+      ApiResponse<SystemConfig>,
       Pick<SystemConfig, "key" | "value">
     >({
       query: (body) => ({
@@ -186,7 +186,7 @@ const managementApi = api.injectEndpoints({
       invalidatesTags: [{ type: "Config", id: "LIST" }],
     }),
     updateSystemConfig: builder.mutation<
-      SystemConfig,
+      ApiResponse<SystemConfig>,
       Pick<SystemConfig, "id" | "value">
     >({
       query: ({ id, value }) => ({
@@ -196,7 +196,7 @@ const managementApi = api.injectEndpoints({
       }),
       invalidatesTags: [{ type: "Config", id: "LIST" }],
     }),
-    deleteSystemConfig: builder.mutation<{ message: string }, number>({
+    deleteSystemConfig: builder.mutation<ApiResponse<null>, number>({
       query: (id) => ({
         url: `${MANAGEMENT_API_PATH}/configs/${id}`,
         method: "DELETE",
