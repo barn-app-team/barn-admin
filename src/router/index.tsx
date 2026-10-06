@@ -1,176 +1,71 @@
-import { createBrowserRouter } from "react-router-dom";
-// import Protected from "../components/Auth/Protected";
-import Dashboard from "../pages/dashboard";
+import { createBrowserRouter, Navigate } from "react-router-dom";
+import type { ComponentType } from "react";
+import Protected from "../components/Auth/Protected";
 import Login from "../pages/login";
-import Menu from "../pages/menu";
-import OrderDetails from "../pages/order-details";
-import Orders from "../pages/orders";
 import Root from "../pages/root";
-import Settings from "../pages/settings";
-import Vendors from "../pages/users";
 import ErrorPage from "../pages/error-page";
-import RestaurantDetails from "../pages/restaurant-details";
-import Donors from "../pages/donors";
-import Locations from "../pages/locations";
-import UserDetails from "../pages/user-details";
-import Restaurants from "../pages/restaurants";
-import UserOrders from "../pages/user-orders";
-import UserMenu from "../pages/user-menu";
-import UserDonations from "../pages/user-donations";
-import Kyc from "../pages/kyc";
-import Recipients from "../pages/recipients";
-import TransactionDetails from "../pages/transaction-details";
-import Transactions from "../pages/transactions";
-import AdminTransactionDetails from "../pages/admin-transaction-details";
-import Payouts from "../pages/payouts";
-import PayoutDetails from "../pages/payout-details";
-import Roles from "../pages/roles";
-import NewRole from "../pages/new-role";
-import UpdateRole from "../pages/update-role";
-import Teams from "../pages/team";
-import InviteTeamMember from "../pages/invite-team-member";
-import TeamMemberDetails from "../pages/team-member-details";
-import AcceptInvite from "../pages/accept-invite";
-import Users from "../pages/users";
-import Barns from "../pages/barns";
+
+const lazyPage =
+  (load: () => Promise<{ default: ComponentType }>) => async () => ({
+    Component: (await load()).default,
+  });
 
 const router = createBrowserRouter([
   {
     path: "/",
     errorElement: <ErrorPage />,
     element: (
-      // <Protected>
-      <Root />
-      // {/* </Protected> */}
+      <Protected>
+        <Root />
+      </Protected>
     ),
     children: [
+      { index: true, lazy: lazyPage(() => import("../pages/dashboard")) },
+      { path: "users", lazy: lazyPage(() => import("../pages/users")) },
       {
-        index: true,
-        path: "/",
-        element: <Dashboard />,
+        path: "users/:id",
+        lazy: lazyPage(() => import("../pages/user-details")),
+      },
+      { path: "barns", lazy: lazyPage(() => import("../pages/barns")) },
+      {
+        path: "barns/:id",
+        lazy: lazyPage(() => import("../pages/barn-details")),
       },
       {
-        path: "/orders",
-        element: <Orders />,
+        path: "transactions",
+        lazy: lazyPage(() => import("../pages/transactions")),
       },
       {
-        path: "/orders/:id",
-        element: <OrderDetails />,
+        path: "transactions/:id",
+        lazy: lazyPage(() => import("../pages/admin-transaction-details")),
+      },
+      { path: "payouts", lazy: lazyPage(() => import("../pages/payouts")) },
+      {
+        path: "payouts/:id",
+        lazy: lazyPage(() => import("../pages/payout-details")),
+      },
+      { path: "roles", lazy: lazyPage(() => import("../pages/roles")) },
+      { path: "roles/new", lazy: lazyPage(() => import("../pages/new-role")) },
+      {
+        path: "roles/:id",
+        lazy: lazyPage(() => import("../pages/update-role")),
+      },
+      { path: "teams", lazy: lazyPage(() => import("../pages/team")) },
+      {
+        path: "teams/new",
+        lazy: lazyPage(() => import("../pages/invite-team-member")),
+      },
+      { path: "teams/invite", element: <Navigate to="/teams/new" replace /> },
+      {
+        path: "teams/:id",
+        lazy: lazyPage(() => import("../pages/team-member-details")),
       },
       {
-        path: "/menu",
-        element: <Menu />,
-      },
-      {
-        path: "/vendors",
-        element: <Vendors />,
-      },
-      {
-        path: "/restaurants",
-        element: <Restaurants />,
-      },
-      {
-        path: "/restaurants/:id",
-        element: <RestaurantDetails />,
-      },
-      {
-        path: "/restaurants/:id/transactions/:transaction_id",
-        element: <TransactionDetails />,
-      },
-      {
-        path: "/recipients",
-        element: <Recipients />,
-      },
-      {
-        path: "/transactions",
-        element: <Transactions />,
-      },
-      {
-        path: "/transactions/:id",
-        element: <AdminTransactionDetails />,
-      },
-      {
-        path: "/payouts",
-        element: <Payouts />,
-      },
-      {
-        path: "/payouts/:id",
-        element: <PayoutDetails />,
-      },
-      {
-        path: "/kyc",
-        element: <Kyc />,
-      },
-      {
-        path: "/users",
-        element: <Users />,
-      },
-      {
-        path: "/barns",
-        element: <Barns />,
-      },
-      {
-        path: "/:user_type/users/:id",
-        element: <UserDetails />,
-      },
-      {
-        path: "/users/:id/orders",
-        element: <UserOrders />,
-      },
-      {
-        path: "/users/:id/donations",
-        element: <UserDonations />,
-      },
-      {
-        path: "/users/:id/menu",
-        element: <UserMenu />,
-      },
-      {
-        path: "/donors",
-        element: <Donors />,
-      },
-      {
-        path: "/locations",
-        element: <Locations />,
-      },
-      {
-        path: "/roles",
-        element: <Roles />,
-      },
-      {
-        path: "/roles/new",
-        element: <NewRole />,
-      },
-      {
-        path: "/roles/:id",
-        element: <UpdateRole />,
-      },
-      {
-        path: "/teams",
-        element: <Teams />,
-      },
-      {
-        path: "/teams/:id",
-        element: <TeamMemberDetails />,
-      },
-      {
-        path: "/teams/invite",
-        element: <InviteTeamMember />,
-      },
-      {
-        path: "/settings",
-        element: <Settings />,
+        path: "settings",
+        lazy: lazyPage(() => import("../pages/settings")),
       },
     ],
   },
-  {
-    path: "/login",
-    element: <Login />,
-  },
-  {
-    path: "/accept-invite",
-    element: <AcceptInvite />,
-  },
+  { path: "/login", element: <Login /> },
 ]);
-
 export default router;

@@ -1,42 +1,51 @@
 import {
-  // IconCertificate,
+  IconBuildingBank,
+  IconHome,
   IconMoneybag,
-  IconMouse,
+  IconReceipt,
+  IconSettings,
+  IconShieldLock,
   IconUsers,
 } from "@tabler/icons-react";
+import type { Icon } from "@tabler/icons-react";
 
-import {
-  // DonorIcon,
-  // ElementsIcon,
-  HomeIcon,
-  MoneyIcon,
-  ReceiptIcon,
-  SettingsIcon,
-  // ThinLocationIcon,
-  // UserStrokeIcon,
-  VendorIcon,
-} from "./components/CustomIcons";
+export type NavigationItem = {
+  label: string;
+  icon: Icon;
+  link: string;
+  permission?: string;
+};
 
-export const mainLinks = [
+export const mainLinks: NavigationItem[] = [
+  { label: "Dashboard", icon: IconHome, link: "/" },
   {
-    label: "Dashboard",
-    icon: HomeIcon,
-    link: "/",
+    label: "Barns",
+    icon: IconBuildingBank,
+    link: "/barns",
+    permission: "view-barns",
   },
-  { label: "Barns", icon: ReceiptIcon, link: "/barns" },
-  // { label: "Menu Management", icon: ElementsIcon, link: "/menu" },
-  { label: "Users", icon: VendorIcon, link: "/users" },
-  // { label: "Recipients", icon: UserStrokeIcon, link: "/recipients" },
-  // { label: "Donors", icon: DonorIcon, link: "/donors" },
-  // { label: "KYC", icon: IconCertificate, link: "/kyc" },
-  // { label: "Restaurants", icon: VendorIcon, link: "/restaurants" },
-  { label: "Transactions", icon: MoneyIcon, link: "/transactions" },
-  { label: "Payouts", icon: IconMoneybag, link: "/payouts" },
-  { label: "Roles", icon: IconMouse, link: "/roles" },
-  { label: "Teams", icon: IconUsers, link: "/teams" },
-  // { label: "Locations", icon: ThinLocationIcon, link: "/locations" },
+  { label: "Users", icon: IconUsers, link: "/users", permission: "view-users" },
+  {
+    label: "Transactions",
+    icon: IconReceipt,
+    link: "/transactions",
+    permission: "view-transactions",
+  },
+  {
+    label: "Payouts",
+    icon: IconMoneybag,
+    link: "/payouts",
+    permission: "view-withdrawals",
+  },
+  {
+    label: "Roles",
+    icon: IconShieldLock,
+    link: "/roles",
+    permission: "view-roles",
+  },
+  { label: "Team", icon: IconUsers, link: "/teams", permission: "view-admins" },
 ];
 
-export const otherLinks = [
-  { label: "Settings", icon: SettingsIcon, link: "/settings" },
+export const accountLinks: NavigationItem[] = [
+  { label: "Settings", icon: IconSettings, link: "/settings" },
 ];
