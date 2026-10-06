@@ -8,50 +8,50 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
-
-// Register chart.js components
+import type { ChartOptions } from "chart.js";
+import type { DashboardData } from "../services/platformTypes";
 ChartJS.register(
   CategoryScale,
   LinearScale,
   BarElement,
   Title,
   Tooltip,
-  Legend
+  Legend,
 );
-
-const ContributionChart = () => {
+const ContributionChart = ({ chart }: { chart: DashboardData["chart"] }) => {
+  const colors = ["#4285f4", "#F56630", "#36a890"];
   const data = {
-    labels: ["January", "February", "March", "April"], // Example months/categories
-    datasets: [
-      {
-        label: "Amount in Naira",
-        data: [50000, 75000, 30000, 100000], // Example contributions
-        backgroundColor: "rgba(75, 192, 192, 0.2)",
-        borderColor: "rgba(75, 192, 192, 1)",
-        borderWidth: 1,
-      },
-    ],
+    labels: chart.months,
+    datasets: chart.datasets.map((dataset, index) => ({
+      ...dataset,
+      backgroundColor: colors[index % colors.length],
+      yAxisID: dataset.label === "Total Contributions" ? "amount" : "count",
+    })),
   };
-
-  const options = {
+  const options: ChartOptions<"bar"> = {
     responsive: true,
     plugins: {
-      legend: {
-        position: "top" as const,
-      },
-      title: {
-        display: true,
-        text: "Total Contributions in Naira",
-      },
+      title: { display: true, text: "Registrations, Barns and Contributions" },
     },
     scales: {
-      y: {
+      count: { beginAtZero: true, title: { display: true, text: "Count" } },
+      amount: {
         beginAtZero: true,
+        position: "right",
+        grid: { drawOnChartArea: false },
+        title: { display: true, text: "Contributions (NGN)" },
       },
     },
   };
-
-  return <Bar data={data} options={options} />;
+  return (
+    <div className="rounded-xl bg-white p-4">
+      <Bar
+        role="img"
+        aria-label="Monthly user registrations, barns created, and total contributions"
+        data={data}
+        options={options}
+      />
+    </div>
+  );
 };
-
 export default ContributionChart;
