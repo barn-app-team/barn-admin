@@ -40,16 +40,4 @@ Protected screens require a validated admin session. Requests send a Sanctum bea
 
 Only Barn platform screens and their supporting components remain in the source tree.
 
-## Browser verification
-
-`tests/admin_integration.py` exercises the rendered dashboard against fixtures matching the Laravel controller responses. It checks login errors, session persistence and expiry, search and pagination, detail pages, user edits/deactivation/restoration, barn status updates, payout decisions, role permissions, team admins, settings, retry behavior and logout. Requests are intercepted; it does not access or modify a real backend.
-
-With Python Playwright and Chromium installed, start `pnpm dev` and run:
-
-```sh
-python3 tests/admin_integration.py
-```
-
-Set `ADMIN_TEST_URL` if the dev server uses a different origin.
-
 See [BACKEND_ISSUES.md](BACKEND_ISSUES.md) for backend findings recorded during integration. Backend code was not modified.
