@@ -1,53 +1,29 @@
-import { Box, Group, createStyles } from "@mantine/core";
-import { useDispatch } from "react-redux";
 import { NavLink } from "react-router-dom";
-import { close, open } from "../../features/toggleSidebarSlice";
+import type { NavigationItem } from "../../links";
 
-const useStyles = createStyles((theme) => ({
-  control: {
-    fontWeight: 400,
-    display: "block",
-    width: "100%",
-    padding: `${theme.spacing.sm} ${theme.spacing.sm}`,
-    color: "#AFAFAF",
-    fontSize: theme.fontSizes.sm,
+type NavigationLinkProps = NavigationItem & { onNavigate: () => void };
 
-    "&:hover": {
-      color: "var(--primary-color)",
-    },
-  },
-}));
-
-interface LinksGroupProps {
-  icon: React.FC<any>;
-  label: string;
-  link: string;
-}
-
-export function LinksGroup({ icon: Icon, label, link }: LinksGroupProps) {
-  const { classes } = useStyles();
-  const dispatch = useDispatch();
-
-  const clickHandler = () => {
-    if (window.innerWidth < 768) {
-      dispatch(close());
-    } else {
-      dispatch(open());
-    }
-  };
-
+export function NavigationLink({
+  icon: Icon,
+  label,
+  link,
+  onNavigate,
+}: NavigationLinkProps) {
   return (
-    <div className="px-4 py-1">
-      <NavLink className={classes.control} to={link} onClick={clickHandler}>
-        <Group position="apart" spacing={0}>
-          <Box sx={{ display: "flex", alignItems: "center" }}>
-            <div className="text-[#98A2B3]">
-              <Icon />
-            </div>
-            <Box ml="md">{label}</Box>
-          </Box>
-        </Group>
-      </NavLink>
-    </div>
+    <NavLink
+      to={link}
+      end={link === "/"}
+      onClick={onNavigate}
+      className={({ isActive }) =>
+        `mx-4 flex items-center gap-3 rounded-md px-3 py-3 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:outline-none ${
+          isActive
+            ? "bg-blue-50 font-medium text-gray-900"
+            : "text-gray-500 hover:bg-gray-50 hover:text-blue-600"
+        }`
+      }
+    >
+      <Icon size={20} stroke={1.6} aria-hidden="true" />
+      <span>{label}</span>
+    </NavLink>
   );
 }
