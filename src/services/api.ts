@@ -1,71 +1,58 @@
-import {
-  fetchBaseQuery,
-  createApi,
+import { fetchBaseQuery, createApi } from "@reduxjs/toolkit/query/react";
+import type {
+  BaseQueryFn,
+  FetchArgs,
   FetchBaseQueryError,
 } from "@reduxjs/toolkit/query/react";
-import { RootState } from "../app/store";
-import { notifications } from "@mantine/notifications";
+import type { RootState } from "../app/store";
+import { clearSession } from "../features/authSlice";
+import { clearStoredSession } from "./sessionStorage";
 
-// interface ErrorData {
-//   error: string;
-// }
+// Configure the server origin; endpoint paths include /api/v1/platform.
+const baseQuery = fetchBaseQuery({
+  baseUrl: import.meta.env.VITE_API_BASE_URL || "/",
+  prepareHeaders: (headers, { getState }) => {
+    headers.set("Accept", "application/json");
+    const token = (getState() as RootState).auth.token;
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    return headers;
+  },
+});
 
-// function isErrorData(data: any): data is ErrorData {
-//   return data && typeof data.error === "string";
-// }
-
-const customBaseQuery = async (args: any, api: any, extraOptions: any) => {
-  const baseQuery = fetchBaseQuery({
-    baseUrl: import.meta.env.VITE_API_BASE_URL,
-    prepareHeaders: (headers, { getState }) => {
-      headers.set("Accept", "application/json");
-      const token = (getState() as RootState).auth.token;
-      if (token) {
-        headers.set("Authorization", `Bearer ${token}`);
-      }
-      return headers;
-    },
-  });
-
-  const result = await baseQuery(args, api, extraOptions);
-
-  if (result.error) {
-    const error = result.error as FetchBaseQueryError;
-
-    if (error.status === 403) {
-      notifications.show({
-        color: "red",
-        message: "Forbidden",
-      });
-
-      // setTimeout(() => {
-      //   localStorage.removeItem("token");
-      //   localStorage.removeItem("user");
-      //   window.location.replace("/login");
-      // }, 1000);
-    }
-
-    // if (isErrorData(error.data) && error.data.error === "Unauthenticated.") {
-    //   localStorage.removeItem("token");
-    //   localStorage.removeItem("user");
-    //   window.location.replace("/login");
-    // }
+const customBaseQuery: BaseQueryFn<
+  string | FetchArgs,
+  unknown,
+  FetchBaseQueryError
+> = async (args, queryApi, extraOptions) => {
+  const token = (queryApi.getState() as RootState).auth.token;
+  const result = await baseQuery(args, queryApi, extraOptions);
+  const url = typeof args === "string" ? args : args.url;
+  // Invalid login credentials must leave the sign-in form available.
+  if (
+    result.error?.status === 401 &&
+    !url.endsWith("/login") &&
+    token === (queryApi.getState() as RootState).auth.token
+  ) {
+    clearStoredSession();
+    queryApi.dispatch(clearSession());
+    queryApi.dispatch(api.util.resetApiState());
   }
   return result;
 };
 
 export const api = createApi({
   baseQuery: customBaseQuery,
+  refetchOnFocus: true,
+  refetchOnReconnect: true,
   tagTypes: [
     "User",
-    "Order",
-    "ProductCategory",
-    "Product",
-    "Promotion",
-    "Delivery",
-    "Business",
     "Transaction",
-    "Payouts",
+    "Payout",
+    "Barn",
+    "Dashboard",
+    "Profile",
+    "Role",
+    "Team",
   ],
   endpoints: () => ({}),
 });
