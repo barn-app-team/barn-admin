@@ -4,3 +4,12 @@ import type { AppDispatch, RootState } from "./store";
 
 export const useAppDispatch = () => useDispatch<AppDispatch>();
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
+
+export function useCurrentAdmin() {
+  const admin = useAppSelector((state) => state.auth.user);
+
+  if (!admin)
+    throw new Error("Authenticated admin is missing from the session");
+
+  return admin;
+}

@@ -1,7 +1,7 @@
 import { ScrollArea } from "@mantine/core";
 import { IconX } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
-import { useAppSelector } from "../../app/hooks";
+import { useCurrentAdmin } from "../../app/hooks";
 import useAdminLogout from "../../hooks/useAdminLogout";
 import { accountLinks, mainLinks } from "../../links";
 import { NavigationLink } from "./LinksGroup";
@@ -13,9 +13,9 @@ type SidebarProps = {
 };
 
 function Sidebar({ opened, onClose }: SidebarProps) {
-  const user = useAppSelector((state) => state.auth.user);
+  const user = useCurrentAdmin();
   const { signOut, isLoading } = useAdminLogout();
-  const permissions = new Set(user?.permissions ?? []);
+  const permissions = new Set(user.permissions);
   const navigation = mainLinks.filter(
     (item) => !item.permission || permissions.has(item.permission),
   );
@@ -76,8 +76,8 @@ function Sidebar({ opened, onClose }: SidebarProps) {
 
           <div className="border-t">
             <UserButton
-              name={user?.name ?? "Admin"}
-              email={user?.email ?? ""}
+              name={user.name}
+              email={user.email}
               loading={isLoading}
               onLogout={() => void signOut()}
             />

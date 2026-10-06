@@ -1,7 +1,7 @@
 import { Menu } from "@mantine/core";
 import { IconMenu2, IconUserCircle } from "@tabler/icons-react";
 import { useLocation } from "react-router-dom";
-import { useAppSelector } from "../../app/hooks";
+import { useCurrentAdmin } from "../../app/hooks";
 import useAdminLogout from "../../hooks/useAdminLogout";
 
 const sectionTitles: Record<string, string> = {
@@ -26,7 +26,7 @@ type NavbarProps = {
 
 const Navbar = ({ navigationOpen, onOpenNavigation }: NavbarProps) => {
   const { pathname } = useLocation();
-  const user = useAppSelector((state) => state.auth.user);
+  const user = useCurrentAdmin();
   const { signOut, isLoading } = useAdminLogout();
 
   return (
@@ -61,10 +61,10 @@ const Navbar = ({ navigationOpen, onOpenNavigation }: NavbarProps) => {
             </button>
           </Menu.Target>
           <Menu.Dropdown>
-            <Menu.Label>{user?.name}</Menu.Label>
-            <Menu.Item>{user?.email}</Menu.Item>
+            <Menu.Label>{user.name}</Menu.Label>
+            <Menu.Item>{user.email}</Menu.Item>
             <Menu.Item>
-              Roles: {user?.roles.join(", ") || "Unassigned"}
+              Roles: {user.roles.join(", ") || "Unassigned"}
             </Menu.Item>
             <Menu.Divider />
             <Menu.Item

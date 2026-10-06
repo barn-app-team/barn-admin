@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { updateAdmin } from "../../features/authSlice";
 import { useProfileQuery } from "../../services/authApi";
@@ -9,10 +9,9 @@ import { QueryError } from "../Platform/QueryError";
 
 const Protected = ({ children }: { children: JSX.Element }) => {
   const dispatch = useAppDispatch();
-  const location = useLocation();
-  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
+  const token = useAppSelector((state) => state.auth.token);
   const { data, isLoading, error, refetch } = useProfileQuery(undefined, {
-    skip: !isAuthenticated,
+    skip: !token,
   });
   useEffect(() => {
     if (data) {
@@ -20,8 +19,7 @@ const Protected = ({ children }: { children: JSX.Element }) => {
       dispatch(updateAdmin(data.data));
     }
   }, [data, dispatch]);
-  if (!isAuthenticated)
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  if (!token) return <Navigate to="/login" replace />;
   if (isLoading) return <Loading />;
   if (error) return <QueryError error={error} retry={refetch} />;
   return children;
