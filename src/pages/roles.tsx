@@ -9,6 +9,7 @@ const Roles = () => {
   const { data, isLoading, error, refetch } = usePlatformRolesQuery();
   if (isLoading) return <Loading />;
   if (error) return <QueryError error={error} retry={refetch} />;
+  if (!data) return null;
   return (
     <div className="space-y-6">
       <PageHeader title="Roles">
@@ -19,7 +20,7 @@ const Roles = () => {
       <DataTable
         label="Roles"
         headers={["Name", "Permissions", "Actions"]}
-        rows={(data?.data || []).map((role) => (
+        rows={data.data.map((role) => (
           <tr key={role.id}>
             <td>{role.name}</td>
             <td>{role.permissions.join(", ") || "None"}</td>

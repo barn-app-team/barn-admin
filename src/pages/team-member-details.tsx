@@ -74,9 +74,9 @@ export default function AdminDetails() {
   if (rolesQuery.error) {
     return <QueryError error={rolesQuery.error} retry={rolesQuery.refetch} />;
   }
-  if (!adminQuery.data) return null;
+  if (!adminQuery.data || !rolesQuery.data) return null;
 
-  const availableRoles = (rolesQuery.data?.data ?? [])
+  const availableRoles = rolesQuery.data.data
     .filter((role) => role.guard_name === "admin")
     .map((role) => role.name);
 

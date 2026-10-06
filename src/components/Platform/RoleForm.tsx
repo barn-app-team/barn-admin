@@ -44,6 +44,7 @@ export default function RoleForm({ role }: { role?: PlatformRole }) {
   };
   if (isLoading) return <Loading />;
   if (error) return <QueryError error={error} retry={refetch} />;
+  if (!data) return null;
   return (
     <div className="space-y-6">
       <PageHeader
@@ -65,7 +66,7 @@ export default function RoleForm({ role }: { role?: PlatformRole }) {
         />
         <h2 className="font-bold">Permissions</h2>
         <div className="grid gap-6 md:grid-cols-2">
-          {Object.entries(data?.data || {}).map(([group, permissions]) => (
+          {Object.entries(data.data).map(([group, permissions]) => (
             <fieldset key={group} className="space-y-3 rounded-lg border p-4">
               <legend className="px-2 capitalize">{group}</legend>
               {permissions.map((permission) => (

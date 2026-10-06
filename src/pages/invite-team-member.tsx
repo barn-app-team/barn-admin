@@ -53,6 +53,7 @@ export default function CreateAdmin() {
   };
   if (isLoading) return <Loading />;
   if (error) return <QueryError error={error} retry={refetch} />;
+  if (!data) return null;
   return (
     <div className="space-y-6">
       <PageHeader title="Add team admin" backTo="/teams" />
@@ -103,7 +104,7 @@ export default function CreateAdmin() {
         <MultiSelect
           name="roles"
           label="Roles"
-          data={(data?.data || [])
+          data={data.data
             .filter((role) => role.guard_name === "admin")
             .map((role) => role.name)}
           value={form.roles}

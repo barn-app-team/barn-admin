@@ -12,7 +12,9 @@ export default function Team() {
   const [search, setSearch] = useState("");
   if (isLoading) return <Loading />;
   if (error) return <QueryError error={error} retry={refetch} />;
-  const admins = (data?.data || []).filter((admin) =>
+  if (!data) return null;
+
+  const admins = data.data.filter((admin) =>
     `${admin.name} ${admin.email}`.toLowerCase().includes(search.toLowerCase()),
   );
   return (

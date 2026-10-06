@@ -55,7 +55,7 @@ const BarnDetails = () => {
       </Button>
       <h2 className="font-bold">Contributions</h2>
       <div className="rounded-xl bg-white p-4">
-        {barn.contributions?.length ? (
+        {barn.contributions.length ? (
           barn.contributions.map((contribution) => (
             <div
               key={contribution.id}

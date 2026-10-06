@@ -51,10 +51,13 @@ export interface PlatformUser {
   kyc_verified: boolean;
   deleted_at: string | null;
   created_at: string;
-  wallet_balance?: number | string | null;
-  total_contributions?: number | string;
-  barns_count?: number;
-  recent_transactions?: Pick<
+}
+
+export interface PlatformUserDetails extends PlatformUser {
+  wallet_balance: number | string | null;
+  total_contributions: number | string;
+  barns_count: number;
+  recent_transactions: Pick<
     PlatformTransaction,
     "id" | "type" | "amount" | "status" | "created_at"
   >[];
@@ -77,8 +80,11 @@ export interface Barn {
   end_date: string | null;
   is_closed: boolean;
   is_time_bound: boolean;
-  contributors_count?: number;
-  contributions?: {
+}
+
+export interface BarnDetails extends Barn {
+  contributors_count: number;
+  contributions: {
     id: string;
     amount: number;
     is_anonymous: boolean;

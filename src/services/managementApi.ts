@@ -7,12 +7,14 @@ import {
 import type {
   ApiResponse,
   Barn,
+  BarnDetails,
   DashboardData,
   ListFilters,
   PageData,
   Payout,
   PlatformTransaction,
   PlatformUser,
+  PlatformUserDetails,
 } from "./platformTypes";
 
 const managementApi = api.injectEndpoints({
@@ -34,7 +36,7 @@ const managementApi = api.injectEndpoints({
         { type: "User", id: "LIST" },
       ],
     }),
-    platformUser: builder.query<ApiResponse<PlatformUser>, string>({
+    platformUser: builder.query<ApiResponse<PlatformUserDetails>, string>({
       query: (id) => `${MANAGEMENT_API_PATH}/users/${id}`,
       providesTags: (_result, _error, id) => [{ type: "User", id }],
     }),
@@ -90,7 +92,7 @@ const managementApi = api.injectEndpoints({
         { type: "Barn", id: "LIST" },
       ],
     }),
-    barn: builder.query<ApiResponse<Barn>, string>({
+    barn: builder.query<ApiResponse<BarnDetails>, string>({
       query: (id) => `${MANAGEMENT_API_PATH}/barns/${id}`,
       providesTags: (_result, _error, id) => [{ type: "Barn", id }],
     }),

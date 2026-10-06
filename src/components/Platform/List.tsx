@@ -47,7 +47,9 @@ export function PlatformList<T extends { id: string }>({
   actions,
 }: PlatformListProps<T>) {
   if (error) return <QueryError error={error} retry={refetch} />;
-  const pagination = data?.pagination;
+  if (isLoading || !data) return <Loading />;
+
+  const pagination = data.pagination;
   return (
     <div className="space-y-6">
       <PageHeader title={title} />
@@ -60,43 +62,33 @@ export function PlatformList<T extends { id: string }>({
         channels={channels}
         showAmounts={amounts}
       />
-      {isLoading ? (
-        <Loading />
-      ) : (
-        <>
-          <p className="text-sm text-gray-500">
-            {pagination?.total ?? 0} results
-          </p>
-          <DataTable
-            label={title}
-            headers={[...columns, "Actions"]}
-            rows={(data?.items || []).map((item) => (
-              <tr key={item.id}>
-                {cells(item).map((cell, index) => (
-                  <td key={columns[index]}>{cell}</td>
-                ))}
-                <td>
-                  {actions ? (
-                    actions(item)
-                  ) : (
-                    <Button
-                      component={Link}
-                      to={`${detailPath}/${item.id}`}
-                      variant="subtle"
-                      size="xs"
-                    >
-                      View details
-                    </Button>
-                  )}
-                </td>
-              </tr>
+      <p className="text-sm text-gray-500">{pagination.total} results</p>
+      <DataTable
+        label={title}
+        headers={[...columns, "Actions"]}
+        rows={data.items.map((item) => (
+          <tr key={item.id}>
+            {cells(item).map((cell, index) => (
+              <td key={columns[index]}>{cell}</td>
             ))}
-          />
-          {pagination && (
-            <Pagination pagination={pagination} onPageChange={onPageChange} />
-          )}
-        </>
-      )}
+            <td>
+              {actions ? (
+                actions(item)
+              ) : (
+                <Button
+                  component={Link}
+                  to={`${detailPath}/${item.id}`}
+                  variant="subtle"
+                  size="xs"
+                >
+                  View details
+                </Button>
+              )}
+            </td>
+          </tr>
+        ))}
+      />
+      <Pagination pagination={pagination} onPageChange={onPageChange} />
     </div>
   );
 }

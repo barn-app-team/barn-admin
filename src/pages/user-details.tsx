@@ -10,7 +10,10 @@ import {
   usePlatformUserQuery,
   useUpdatePlatformUserMutation,
 } from "../services/managementApi";
-import type { PlatformUser } from "../services/platformTypes";
+import type {
+  PlatformUser,
+  PlatformUserDetails,
+} from "../services/platformTypes";
 import { apiError } from "../util/apiError";
 import formatCurrency from "../util/formatCurrency";
 import { formatDate } from "../util/formatDate";
@@ -38,7 +41,7 @@ function formFromUser(user: PlatformUser): UserForm {
   };
 }
 
-function UserDetailsContent({ user }: { user: PlatformUser }) {
+function UserDetailsContent({ user }: { user: PlatformUserDetails }) {
   const navigate = useNavigate();
   const [form, setForm] = useState(() => formFromUser(user));
   const [update, { isLoading: isSaving }] = useUpdatePlatformUserMutation();
@@ -96,7 +99,7 @@ function UserDetailsContent({ user }: { user: PlatformUser }) {
         ],
         [
           "Total contributions",
-          formatCurrency(Number(user.total_contributions ?? 0)),
+          formatCurrency(Number(user.total_contributions)),
         ],
         ["Barns", user.barns_count],
         ["Joined", formatDate(user.created_at, true)],
@@ -148,7 +151,7 @@ function UserDetailsContent({ user }: { user: PlatformUser }) {
       </Button>
       <h2 className="font-bold">Recent transactions</h2>
       <div className="rounded-xl bg-white p-4">
-        {user.recent_transactions?.length ? (
+        {user.recent_transactions.length ? (
           user.recent_transactions.map((transaction) => (
             <div
               key={transaction.id}
