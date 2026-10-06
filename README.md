@@ -34,9 +34,10 @@ Prettier and its Tailwind plugin are configured in the repository. `pnpm format`
 - Users, barns, transactions and payouts: `/api/v1/platform/management/*`, using server search, filters and pagination.
 - Roles and grouped permissions: `/api/v1/platform/roles`, `/permissions`; role permissions are assigned through a separate POST request.
 - Team members use `/api/v1/platform/admins`. Adding an admin creates an account with a confirmed password and role names; the API has no email invitation workflow.
-- Settings edit the signed-in admin profile and password. Maintenance mode and global app settings are omitted because the platform API does not expose those endpoints.
+- System configurations use `/api/v1/platform/management/configs` and are visible or editable according to the signed-in admin's permissions.
+- Settings edit the signed-in admin profile and password. Maintenance mode is omitted because the platform API does not expose it.
 
-Protected screens require a validated admin session. Requests send a Sanctum bearer token and JSON Accept header. A 401 clears the session and query cache; validation, forbidden and network errors remain visible with retry controls. Logout revokes the token and clears cached admin data.
+Protected screens require a validated admin session. Navigation, direct routes, and mutation controls follow the permissions returned by the profile endpoint; the backend remains the authorization authority. Requests send a Sanctum bearer token and JSON Accept header. A 401 clears the session and query cache; validation, forbidden and network errors remain visible with retry controls. Logout revokes the token and clears cached admin data.
 
 Only Barn platform screens and their supporting components remain in the source tree.
 

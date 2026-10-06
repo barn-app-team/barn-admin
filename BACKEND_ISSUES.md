@@ -1,33 +1,21 @@
 # Backend issues observed during admin API integration
 
-Backend files were not modified. These findings are based on source inspection; Laravel could not be run locally because PHP and Composer are unavailable.
+Backend files were not modified. The findings below reflect `barn-api` commit `80bfdc5`.
 
-## Dashboard month grouping fails on MySQL
+## Unassigned administrators receive full access
 
-`barn-api/app/Http/Controllers/Api/Admin/DashboardController.php` uses `strftime('%m', created_at)` in all three monthly chart queries. This is SQLite-specific, while `barn-api/.env.example` selects MySQL. On MySQL the dashboard endpoint is expected to fail instead of returning metrics and chart data.
+`AppServiceProvider` grants every permission to an admin with no assigned roles and no direct permissions. This means a newly created or accidentally unassigned administrator can access all platform management endpoints.
 
-Suggested backend follow-up: use month grouping appropriate to the active database driver and normalize month keys before filling missing months. Verify `/api/v1/platform/dashboard` against the deployed database.
+Suggested backend follow-up: default unassigned administrators to no privileges. If legacy accounts need temporary compatibility, migrate them to an explicit role instead of using a permanent authorization bypass.
 
-## Total user count excludes inactive users
+## System configuration responses are inconsistent
 
-Dashboard `metrics.users.total` and user statistics `total_users` use `User::count()`, which excludes soft-deleted users. The inactive count uses `onlyTrashed()`. Consequently, total equals active rather than active plus inactive.
+The system configuration list, create, update, and delete endpoints return raw JSON, while the show endpoint uses the platform response envelope. A missing config from the show endpoint also returns HTTP 200 with an error payload.
 
-Suggested backend follow-up: clarify whether total means all registered users; if so, use a count that includes soft-deleted users.
+Suggested backend follow-up: use the same success/error envelope as the rest of the platform API and return HTTP 404 when a configuration does not exist.
 
-## Deleted users cannot be opened through the detail endpoint
+## Email invitation workflow is still unavailable
 
-The user list supports `status=deleted` and `status=all`, but `AdminUserController::show()` uses `findOrFail()` without `withTrashed()`. Listed deleted users cannot be retrieved by the detail endpoint. The frontend displays a restore action for these users instead of a details link.
+Team administrators are created directly through `/api/v1/platform/admins`. The platform API does not expose invitation acceptance or resend endpoints.
 
-Suggested backend follow-up: decide whether admins should be able to inspect deactivated accounts and, if appropriate, make their details retrievable.
-
-## Platform permissions are not enforced on platform routes
-
-`barn-api/routes/platform.php` uses `auth:admin` but does not apply role or permission middleware. The inspected platform controllers do not perform permission authorization checks either. Roles and permissions are returned to the frontend, but authenticated admins can access these routes regardless of their assigned permissions.
-
-Suggested backend follow-up: enforce permissions on the server for management endpoints and mutations. Frontend visibility alone cannot enforce access control.
-
-## Existing UI features have no platform API endpoints
-
-The platform API exposes no maintenance-mode controls, global app settings, or email invitation acceptance/resend workflow. The frontend now edits the authenticated admin profile/password and creates team admins directly using `/api/v1/platform/admins`.
-
-Suggested backend follow-up: add these endpoints only if those product workflows are required.
+Suggested backend follow-up: add invitation endpoints only if the product requires email-based onboarding instead of direct account creation.
