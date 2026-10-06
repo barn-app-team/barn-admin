@@ -9,7 +9,9 @@ import {
   usePlatformUsersQuery,
   useRestorePlatformUserMutation,
 } from "../services/managementApi";
+import { usePermission } from "../app/hooks";
 const Users = () => {
+  const canEdit = usePermission("edit-users");
   const { filters, requestFilters, change, setPage } = useListFilters();
   const { currentData, isLoading, error, refetch } =
     usePlatformUsersQuery(requestFilters);
@@ -43,7 +45,7 @@ const Users = () => {
       ]}
       detailPath="/users"
       actions={(user) =>
-        user.deleted_at ? (
+        user.deleted_at && canEdit ? (
           <Button
             size="xs"
             loading={restoring}

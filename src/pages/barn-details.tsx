@@ -11,7 +11,9 @@ import { Details } from "../components/Platform/Details";
 import formatCurrency from "../util/formatCurrency";
 import { apiError } from "../util/apiError";
 import { formatDate } from "../util/formatDate";
+import { usePermission } from "../app/hooks";
 const BarnDetails = () => {
+  const canEdit = usePermission("edit-barns");
   const { id = "" } = useParams();
   const { data, isLoading, error, refetch } = useBarnQuery(id);
   const [toggle, { isLoading: saving }] = useToggleBarnStatusMutation();
@@ -46,13 +48,15 @@ const BarnDetails = () => {
         ["End date", barn.end_date ? formatDate(barn.end_date) : "—"],
       ]}
     >
-      <Button
-        loading={saving}
-        disabled={barn.is_closed}
-        onClick={() => void update()}
-      >
-        {barn.status === "active" ? "Deactivate barn" : "Activate barn"}
-      </Button>
+      {canEdit && (
+        <Button
+          loading={saving}
+          disabled={barn.is_closed}
+          onClick={() => void update()}
+        >
+          {barn.status === "active" ? "Deactivate barn" : "Activate barn"}
+        </Button>
+      )}
       <h2 className="font-bold">Contributions</h2>
       <div className="rounded-xl bg-white p-4">
         {barn.contributions.length ? (

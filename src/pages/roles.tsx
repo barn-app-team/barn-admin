@@ -5,7 +5,13 @@ import { usePlatformRolesQuery } from "../services/accessApi";
 import Loading from "../components/Loading";
 import { QueryError } from "../components/Platform/QueryError";
 import PageHeader from "../components/PageHeader";
+import { usePermission } from "../app/hooks";
 const Roles = () => {
+  const canCreateRoles = usePermission("create-roles");
+  const canEditRoles = usePermission("edit-roles");
+  const canManagePermissions = usePermission("manage-permissions");
+  const canCreate = canCreateRoles && canManagePermissions;
+  const canEdit = canEditRoles && canManagePermissions;
   const { data, isLoading, error, refetch } = usePlatformRolesQuery();
   if (isLoading) return <Loading />;
   if (error) return <QueryError error={error} retry={refetch} />;
@@ -13,9 +19,11 @@ const Roles = () => {
   return (
     <div className="space-y-6">
       <PageHeader title="Roles">
-        <Button component={Link} to="/roles/new">
-          Create role
-        </Button>
+        {canCreate && (
+          <Button component={Link} to="/roles/new">
+            Create role
+          </Button>
+        )}
       </PageHeader>
       <DataTable
         label="Roles"
@@ -25,13 +33,17 @@ const Roles = () => {
             <td>{role.name}</td>
             <td>{role.permissions.join(", ") || "None"}</td>
             <td>
-              <Button
-                component={Link}
-                to={`/roles/${role.id}`}
-                variant="subtle"
-              >
-                Edit
-              </Button>
+              {canEdit ? (
+                <Button
+                  component={Link}
+                  to={`/roles/${role.id}`}
+                  variant="subtle"
+                >
+                  Edit
+                </Button>
+              ) : (
+                "—"
+              )}
             </td>
           </tr>
         ))}

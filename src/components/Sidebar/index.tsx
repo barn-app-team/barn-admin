@@ -6,6 +6,7 @@ import useAdminLogout from "../../hooks/useAdminLogout";
 import { accountLinks, mainLinks } from "../../links";
 import { NavigationLink } from "./LinksGroup";
 import UserButton from "./UserButton";
+import { hasPermission } from "../../util/permissions";
 
 type SidebarProps = {
   opened: boolean;
@@ -15,9 +16,8 @@ type SidebarProps = {
 function Sidebar({ opened, onClose }: SidebarProps) {
   const user = useCurrentAdmin();
   const { signOut, isLoading } = useAdminLogout();
-  const permissions = new Set(user.permissions);
   const navigation = mainLinks.filter(
-    (item) => !item.permission || permissions.has(item.permission),
+    (item) => !item.permission || hasPermission(user, item.permission),
   );
 
   return (

@@ -7,7 +7,11 @@ import Loading from "../components/Loading";
 import { QueryError } from "../components/Platform/QueryError";
 import PageHeader from "../components/PageHeader";
 import { formatDate } from "../util/formatDate";
+import { usePermission } from "../app/hooks";
 export default function Team() {
+  const canViewRoles = usePermission("view-roles");
+  const canCreate = usePermission("create-admins") && canViewRoles;
+  const canEdit = usePermission("edit-admins") && canViewRoles;
   const { data, isLoading, error, refetch } = useAdminsQuery();
   const [search, setSearch] = useState("");
   if (isLoading) return <Loading />;
@@ -20,9 +24,11 @@ export default function Team() {
   return (
     <div className="space-y-6">
       <PageHeader title="Team admins">
-        <Button component={Link} to="/teams/new">
-          Add admin
-        </Button>
+        {canCreate && (
+          <Button component={Link} to="/teams/new">
+            Add admin
+          </Button>
+        )}
       </PageHeader>
       <TextInput
         name="search"
@@ -42,13 +48,17 @@ export default function Team() {
             <td>{admin.roles.join(", ") || "Unassigned"}</td>
             <td>{admin.created_at ? formatDate(admin.created_at) : "—"}</td>
             <td>
-              <Button
-                component={Link}
-                to={`/teams/${admin.id}`}
-                variant="subtle"
-              >
-                Manage roles
-              </Button>
+              {canEdit ? (
+                <Button
+                  component={Link}
+                  to={`/teams/${admin.id}`}
+                  variant="subtle"
+                >
+                  Manage roles
+                </Button>
+              ) : (
+                "—"
+              )}
             </td>
           </tr>
         ))}

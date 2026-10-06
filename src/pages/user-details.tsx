@@ -17,6 +17,7 @@ import type {
 import { apiError } from "../util/apiError";
 import formatCurrency from "../util/formatCurrency";
 import { formatDate } from "../util/formatDate";
+import { usePermission } from "../app/hooks";
 
 type UserForm = {
   first_name: string;
@@ -43,6 +44,8 @@ function formFromUser(user: PlatformUser): UserForm {
 
 function UserDetailsContent({ user }: { user: PlatformUserDetails }) {
   const navigate = useNavigate();
+  const canEdit = usePermission("edit-users");
+  const canDelete = usePermission("delete-users");
   const [form, setForm] = useState(() => formFromUser(user));
   const [update, { isLoading: isSaving }] = useUpdatePlatformUserMutation();
   const [deactivate, { isLoading: isDeactivating }] =
@@ -105,50 +108,58 @@ function UserDetailsContent({ user }: { user: PlatformUserDetails }) {
         ["Joined", formatDate(user.created_at, true)],
       ]}
     >
-      <form
-        onSubmit={(event) => void save(event)}
-        className="space-y-4 rounded-xl bg-white p-6"
-      >
-        <h2 className="font-bold">Edit user</h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          {fields.map((field) => (
-            <TextInput
-              key={field}
-              required={field !== "phone"}
-              name={field}
-              autoComplete={
-                field === "first_name"
-                  ? "given-name"
-                  : field === "last_name"
-                    ? "family-name"
-                    : field === "email"
-                      ? "email"
-                      : "tel"
-              }
-              label={field.replace("_", " ")}
-              spellCheck={field === "email" ? false : undefined}
-              type={
-                field === "email" ? "email" : field === "phone" ? "tel" : "text"
-              }
-              value={form[field]}
-              onChange={(event) =>
-                updateField(field, event.currentTarget.value)
-              }
-            />
-          ))}
-        </div>
-        <Button type="submit" loading={isSaving}>
-          Save changes
+      {canEdit && (
+        <form
+          onSubmit={(event) => void save(event)}
+          className="space-y-4 rounded-xl bg-white p-6"
+        >
+          <h2 className="font-bold">Edit user</h2>
+          <div className="grid gap-4 md:grid-cols-2">
+            {fields.map((field) => (
+              <TextInput
+                key={field}
+                required={field !== "phone"}
+                name={field}
+                autoComplete={
+                  field === "first_name"
+                    ? "given-name"
+                    : field === "last_name"
+                      ? "family-name"
+                      : field === "email"
+                        ? "email"
+                        : "tel"
+                }
+                label={field.replace("_", " ")}
+                spellCheck={field === "email" ? false : undefined}
+                type={
+                  field === "email"
+                    ? "email"
+                    : field === "phone"
+                      ? "tel"
+                      : "text"
+                }
+                value={form[field]}
+                onChange={(event) =>
+                  updateField(field, event.currentTarget.value)
+                }
+              />
+            ))}
+          </div>
+          <Button type="submit" loading={isSaving}>
+            Save changes
+          </Button>
+        </form>
+      )}
+      {canDelete && (
+        <Button
+          color="red"
+          loading={isDeactivating}
+          variant="outline"
+          onClick={() => void deactivateUser()}
+        >
+          Deactivate user
         </Button>
-      </form>
-      <Button
-        color="red"
-        loading={isDeactivating}
-        variant="outline"
-        onClick={() => void deactivateUser()}
-      >
-        Deactivate user
-      </Button>
+      )}
       <h2 className="font-bold">Recent transactions</h2>
       <div className="rounded-xl bg-white p-4">
         {user.recent_transactions.length ? (

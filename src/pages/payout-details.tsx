@@ -13,7 +13,9 @@ import { Details } from "../components/Platform/Details";
 import formatCurrency from "../util/formatCurrency";
 import { apiError } from "../util/apiError";
 import { formatDate } from "../util/formatDate";
+import { usePermission } from "../app/hooks";
 const PayoutDetails = () => {
+  const canManage = usePermission("manage-withdrawals");
   const { id = "" } = useParams();
   const { data, isLoading, error, refetch } = usePlatformPayoutQuery(id);
   const [approve, { isLoading: approving }] =
@@ -51,7 +53,7 @@ const PayoutDetails = () => {
         ["Created", formatDate(payout.created_at, true)],
       ]}
     >
-      {payout.status === "pending" && (
+      {canManage && payout.status === "pending" && (
         <div className="space-y-4 rounded-xl bg-white p-6">
           <TextInput
             name="rejection_reason"
