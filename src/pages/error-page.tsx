@@ -1,44 +1,36 @@
-import { Link } from "react-router-dom";
-import empty from "../assets/empty-state-disabled.png";
-import Navbar from "../components/Navbar";
-import Sidebar from "../components/Sidebar";
-import { useSelector } from "react-redux";
-import { RootState } from "../app/store";
+import { Button } from "@mantine/core";
+import { Link, useRouteError } from "react-router-dom";
 
-const ErrorPage = () => {
-  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
+export default function ErrorPage() {
+  const error = useRouteError();
+  const notFound =
+    typeof error === "object" &&
+    error !== null &&
+    "status" in error &&
+    error.status === 404;
 
   return (
-    <div className="md:flex w-[100%]">
-      {isAuthenticated ? <Sidebar /> : null}
-      <main className="flex-1">
-        {isAuthenticated ? <Navbar /> : null}
-        <div className="outlet-container">
-          <ErrorComponent />
-        </div>
-      </main>
-    </div>
-  );
-};
-
-const ErrorComponent = () => {
-  return (
-    <div className="px-6 lg:px-16 py-12 text-center flex justify-center items-center">
-      <div className="flex flex-col items-center justify-center">
-        <img src={empty} alt="empty-state" width={200} />
-        <h2 className="text-[5rem] font-bold">404</h2>
-        <p className="font-[500] text-[1.5rem] text-[#1A1A21]">
-          Page not found. You can go back to the Dashboard.
+    <main
+      id="main-content"
+      className="flex min-h-screen items-center justify-center p-6 text-center"
+      tabIndex={-1}
+    >
+      <div>
+        <p className="text-sm font-medium text-blue-600">
+          {notFound ? "404" : "Application error"}
         </p>
-        <Link
-          to="/"
-          className="mt-4 px-4 py-[0.7rem] border bg-[var(--primary-color)] border-[var(--primary-color)] rounded-md text-white hover:bg-white hover:text-[var(--primary-color)] transition-all block w-fit"
-        >
-          Dashboard
-        </Link>
+        <h1 className="mt-2 text-3xl font-bold">
+          {notFound ? "Page not found" : "Something went wrong"}
+        </h1>
+        <p className="mt-3 text-gray-500">
+          {notFound
+            ? "The page you requested does not exist."
+            : "Reload the page or return to the dashboard."}
+        </p>
+        <Button component={Link} to="/" className="mt-6">
+          Return to dashboard
+        </Button>
       </div>
-    </div>
+    </main>
   );
-};
-
-export default ErrorPage;
+}

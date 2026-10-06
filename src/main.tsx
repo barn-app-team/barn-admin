@@ -6,21 +6,22 @@ import { Provider } from "react-redux";
 import App from "./App.tsx";
 import "./index.css";
 import store from "./app/store";
-import { HelmetProvider } from "react-helmet-async";
 
-ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
+const root = document.getElementById("root");
+
+if (!root) throw new Error("Unable to find the application root element.");
+
+ReactDOM.createRoot(root).render(
   <React.StrictMode>
-    <HelmetProvider>
-      <MantineProvider
-        withGlobalStyles
-        withNormalizeCSS
-        theme={{ fontFamily: "Inter, sans-serif" }}
-      >
-        <Provider store={store}>
-          <Notifications />
-          <App />
-        </Provider>
-      </MantineProvider>
-    </HelmetProvider>
-  </React.StrictMode>
+    <MantineProvider
+      withGlobalStyles
+      withNormalizeCSS
+      theme={{ fontFamily: "ui-sans-serif, system-ui, sans-serif" }}
+    >
+      <Provider store={store}>
+        <Notifications />
+        <App />
+      </Provider>
+    </MantineProvider>
+  </React.StrictMode>,
 );
