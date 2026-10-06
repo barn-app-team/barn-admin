@@ -1,344 +1,180 @@
-import { Avatar, Tabs } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
-import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
-import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { RootState } from "../app/store";
-import AllDonations from "../components/AllDonations";
-import FBCard from "../components/Core/FBCard";
+import { Button, TextInput } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
+import { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import Loading from "../components/Loading";
-import FoodMenu from "../components/MenuManagement/FoodMenu";
-import DisableUserModal from "../components/Modals/DisableUser";
-import EditUserModal from "../components/Modals/EditUserModal";
-import AllOrders from "../components/OrderManagement/AllOrders";
-import FBButton from "../components/Utilities/FBButton";
-import { useGetUserQuery } from "../services/userApi";
-import formatPhoneNumber from "../util/formatPhoneNumber";
+import { Details } from "../components/Platform/Details";
+import { QueryError } from "../components/Platform/QueryError";
+import {
+  useDeactivatePlatformUserMutation,
+  usePlatformUserQuery,
+  useUpdatePlatformUserMutation,
+} from "../services/managementApi";
+import type { PlatformUser } from "../services/platformTypes";
+import { apiError } from "../util/apiError";
+import formatCurrency from "../util/formatCurrency";
+import { formatDate } from "../util/formatDate";
 
-const UserDetails = () => {
-  const userPermissions = useSelector(
-    (state: RootState) => state.auth.user?.permissions
-  );
-  const { pathname } = useLocation();
-  const user_id = pathname.split("/")[3];
-
-  const [user, setUser] = useState<User | null>(null);
-  const [business, setBusiness] = useState<any | null>(null);
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [donations, setDonations] = useState<any[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
-
-  const { data, refetch } = useGetUserQuery(user_id);
-
-  const [activeTab, setActiveTab] = useState<string | null>("first");
-
-  const vendorTabItems = [
-    { value: "first", label: "Orders" },
-    { value: "second", label: "Menus" },
-  ];
-
-  const donorTabItems = [
-    { value: "first", label: "Orders" },
-    { value: "second", label: "Donations" },
-  ];
-
-  useEffect(() => {
-    if (data) {
-      setUser(data.data.user);
-
-      if (data.data.orders) {
-        setOrders(data.data.orders.data);
-      }
-
-      if (data.data.products) {
-        setProducts(data.data.products.data);
-      }
-
-      if (data.data.donations) {
-        setDonations(data.data.donations.data);
-      }
-
-      if (data.data.business_details) {
-        setBusiness(data.data.business_details);
-      }
-    }
-  }, [data]);
-
-  const [
-    openedDisableUser,
-    { open: openDisableUser, close: closeDisableUser },
-  ] = useDisclosure(false);
-
-  const [openedUpdateUser, { open: openUpdateUser, close: closeUpdateUser }] =
-    useDisclosure(false);
-
-  const navigate = useNavigate();
-
-  if (!user) return <Loading />;
-
-  return (
-    <>
-      <DisableUserModal
-        opened={openedDisableUser}
-        close={closeDisableUser}
-        userId={user_id}
-        refetch={refetch}
-        isDisabled={user.status === "disabled" ? 1 : 0}
-      />
-      <EditUserModal
-        opened={openedUpdateUser}
-        close={closeUpdateUser}
-        data={{ email: user.email, phone: user?.phone || "08100000000" }}
-        refetch={refetch}
-        user_id={user_id}
-      />
-
-      <div>
-        <FBCard className="!w-full">
-          <button
-            onClick={() => {
-              navigate(-1);
-            }}
-            className="flex items-center hover:underline text-gray-500"
-          >
-            <IconChevronLeft />
-            Go back
-          </button>
-
-          <div className="mt-6">
-            <p
-              className={`${
-                user?.user_type === "vendor"
-                  ? "bg-[#FFECE5] text-[#AD3307]"
-                  : user?.user_type === "recipient"
-                  ? "bg-[#E7F6EC] text-[#036B26]"
-                  : "bg-[#E3EFFC] text-[#04326B]"
-              } font-semibold p-3 rounded-full h-[30px] w-fit flex items-center capitalize`}
-            >
-              {user?.user_type}
-            </p>
-
-            <div className="flex flex-col justify-center items-center">
-              <Avatar
-                radius="xl"
-                size="100px"
-                src={user?.avatar || user?.business_details?.logo}
-                styles={{
-                  placeholder: {
-                    color: "#F56630",
-                    backgroundColor: "#FFECE5",
-                  },
-                }}
-              >
-                {user?.first_name?.slice(0, 1)} {user?.last_name.slice(0, 1)}
-              </Avatar>
-
-              <p className="font-semibold mt-2">
-                {user?.first_name + " " + user?.last_name}
-              </p>
-            </div>
-
-            <div className="flex items-baseline justify-between gap-8 mt-8">
-              <aside>
-                <p className="font-semibold">Email:</p>
-                <p className="text-[#667185] text-sm">{user?.email}</p>
-              </aside>
-
-              <aside>
-                <p className="font-semibold">Joined Date:</p>
-                <p className="text-[#667185] text-sm">
-                  {new Date(user ? user?.created_at : "").toLocaleString(
-                    "en-US",
-                    {
-                      
-                      month: "short",
-                      day: "2-digit",
-                      year: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      hour12: true,
-                    }
-                  )}
-                </p>
-              </aside>
-
-              <aside>
-                <p className="font-semibold">Phone Number:</p>
-                <p className="text-[#667185] text-sm">
-                  {formatPhoneNumber(user?.phone, "NG")}
-                </p>
-              </aside>
-
-              {user?.user_type === "vendor" && (
-                <aside>
-                  <p className="font-semibold">Business Name:</p>
-                  <p className="text-[#667185] text-sm">
-                    {business?.business_name}
-                  </p>
-                </aside>
-              )}
-            </div>
-
-            <div className="mt-8 flex items-center gap-8">
-              {userPermissions?.includes("disable-user") && (
-                <FBButton
-                  variant="outline"
-                  className="text-[#98A2B3] border-[#98A2B3] hover:text-[#98A2B3] !w-[-webkit-fill-available]"
-                  size="lg"
-                  onClick={openDisableUser}
-                >
-                  {user.status === "disabled" ? "Enable" : "Disable"} User
-                </FBButton>
-              )}
-
-              {userPermissions?.includes("edit-user") && (
-                <FBButton
-                  className="!w-[-webkit-fill-available]"
-                  size="lg"
-                  onClick={openUpdateUser}
-                >
-                  Edit User
-                </FBButton>
-              )}
-            </div>
-          </div>
-
-          <div className="space-y-4 mt-8">
-            <h3 className="text-[var(--grey-color-900)] font-semibold text-lg">
-              {user.user_type === "recipient"
-                ? "Previous Orders"
-                : user.user_type === "donor"
-                ? ""
-                : ""}
-            </h3>
-
-            {user.user_type === "vendor" && (
-              <Tabs
-                defaultValue="first"
-                value={activeTab}
-                onTabChange={setActiveTab}
-                className="mt-8"
-              >
-                <Tabs.List className="w-fit border rounded-lg bg-white overflow-hidden mb-6">
-                  {vendorTabItems.map((tabItem, index) => (
-                    <Tabs.Tab
-                      key={tabItem.value}
-                      value={tabItem.value}
-                      className={`${
-                        activeTab === tabItem.value
-                          ? "!text-[#1D2739] !bg-[#E4E7EC] font-semibold"
-                          : "text-[#98A2B3]"
-                      } font-medium rounded-none py-3 ${
-                        index !== vendorTabItems.length - 1
-                          ? "border-r-[#E4E7EC]"
-                          : ""
-                      }`}
-                      style={{
-                        borderRight:
-                          index !== vendorTabItems.length - 1
-                            ? "solid 2px #E4E7EC"
-                            : "none",
-                      }}
-                    >
-                      {tabItem.label}
-                    </Tabs.Tab>
-                  ))}
-                </Tabs.List>
-
-                <Tabs.Panel value="first">
-                  <AllOrders
-                    orders={orders}
-                    pagination={false}
-                    personal={true}
-                    user_type={user.user_type}
-                  />
-                </Tabs.Panel>
-
-                <Tabs.Panel value="second">
-                  <FoodMenu
-                    menus={products}
-                    personal={true}
-                    pagination={false}
-                  />
-                </Tabs.Panel>
-              </Tabs>
-            )}
-
-            {user.user_type === "donor" && (
-              <Tabs
-                defaultValue="first"
-                value={activeTab}
-                onTabChange={setActiveTab}
-                className="mt-8"
-              >
-                <Tabs.List className="w-fit border rounded-lg bg-white overflow-hidden mb-6">
-                  {donorTabItems.map((tabItem, index) => (
-                    <Tabs.Tab
-                      key={tabItem.value}
-                      value={tabItem.value}
-                      className={`${
-                        activeTab === tabItem.value
-                          ? "!text-[#1D2739] !bg-[#E4E7EC] font-semibold"
-                          : "text-[#98A2B3]"
-                      } font-medium rounded-none py-3 ${
-                        index !== donorTabItems.length - 1
-                          ? "border-r-[#E4E7EC]"
-                          : ""
-                      }`}
-                      style={{
-                        borderRight:
-                          index !== donorTabItems.length - 1
-                            ? "solid 2px #E4E7EC"
-                            : "none",
-                      }}
-                    >
-                      {tabItem.label}
-                    </Tabs.Tab>
-                  ))}
-                </Tabs.List>
-
-                <Tabs.Panel value="first">
-                  <AllOrders
-                    orders={orders}
-                    pagination={false}
-                    personal
-                    user_type={user.user_type}
-                  />
-                </Tabs.Panel>
-
-                <Tabs.Panel value="second">
-                  <AllDonations
-                    donations={donations}
-                    pagination={false}
-                    personal
-                  />
-                </Tabs.Panel>
-              </Tabs>
-            )}
-
-            {user.user_type === "recipient" && (
-              <AllOrders orders={orders} personal pagination={false} />
-            )}
-          </div>
-
-          <Link
-            to={
-              activeTab === "first"
-                ? `/users/${user.id}/orders`
-                : activeTab === "second" && user.user_type === "donor"
-                ? `/users/${user.id}/donations`
-                : `/users/${user.id}/menu`
-            }
-            className="flex items-center gap-1 text-[#EB5017] text-sm hover:underline underline-offset-2"
-          >
-            See All
-            <IconChevronRight />
-          </Link>
-        </FBCard>
-      </div>
-    </>
-  );
+type UserForm = {
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone: string;
 };
 
-export default UserDetails;
+const fields: Array<keyof UserForm> = [
+  "first_name",
+  "last_name",
+  "email",
+  "phone",
+];
+
+function formFromUser(user: PlatformUser): UserForm {
+  return {
+    first_name: user.first_name,
+    last_name: user.last_name,
+    email: user.email,
+    phone: user.phone ?? "",
+  };
+}
+
+function UserDetailsContent({ user }: { user: PlatformUser }) {
+  const navigate = useNavigate();
+  const [form, setForm] = useState(() => formFromUser(user));
+  const [update, { isLoading: isSaving }] = useUpdatePlatformUserMutation();
+  const [deactivate, { isLoading: isDeactivating }] =
+    useDeactivatePlatformUserMutation();
+
+  const updateField = (field: keyof UserForm, value: string) => {
+    setForm((current) => ({ ...current, [field]: value }));
+  };
+
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+
+    try {
+      const response = await update({
+        id: user.id,
+        data: { ...form, phone: form.phone || undefined },
+      }).unwrap();
+      setForm(formFromUser(response.data));
+      notifications.show({ color: "green", message: response.message });
+    } catch (error) {
+      notifications.show({ color: "red", message: apiError(error) });
+    }
+  };
+
+  const deactivateUser = async () => {
+    const confirmed = window.confirm(
+      "Deactivate this user? Their account will be disabled and can be restored from the users list.",
+    );
+    if (!confirmed) return;
+
+    try {
+      const response = await deactivate(user.id).unwrap();
+      notifications.show({ color: "green", message: response.message });
+      await navigate("/users");
+    } catch (error) {
+      notifications.show({ color: "red", message: apiError(error) });
+    }
+  };
+
+  return (
+    <Details
+      title={user.full_name}
+      back="/users"
+      fields={[
+        ["Email", user.email],
+        ["Phone", user.phone],
+        ["Email verified", user.email_verified ? "Yes" : "No"],
+        ["KYC verified", user.kyc_verified ? "Yes" : "No"],
+        [
+          "Wallet balance",
+          user.wallet_balance == null
+            ? "—"
+            : formatCurrency(Number(user.wallet_balance)),
+        ],
+        [
+          "Total contributions",
+          formatCurrency(Number(user.total_contributions ?? 0)),
+        ],
+        ["Barns", user.barns_count],
+        ["Joined", formatDate(user.created_at, true)],
+      ]}
+    >
+      <form
+        onSubmit={(event) => void save(event)}
+        className="space-y-4 rounded-xl bg-white p-6"
+      >
+        <h2 className="font-bold">Edit user</h2>
+        <div className="grid gap-4 md:grid-cols-2">
+          {fields.map((field) => (
+            <TextInput
+              key={field}
+              required={field !== "phone"}
+              name={field}
+              autoComplete={
+                field === "first_name"
+                  ? "given-name"
+                  : field === "last_name"
+                    ? "family-name"
+                    : field === "email"
+                      ? "email"
+                      : "tel"
+              }
+              label={field.replace("_", " ")}
+              spellCheck={field === "email" ? false : undefined}
+              type={
+                field === "email" ? "email" : field === "phone" ? "tel" : "text"
+              }
+              value={form[field]}
+              onChange={(event) =>
+                updateField(field, event.currentTarget.value)
+              }
+            />
+          ))}
+        </div>
+        <Button type="submit" loading={isSaving}>
+          Save changes
+        </Button>
+      </form>
+      <Button
+        color="red"
+        loading={isDeactivating}
+        variant="outline"
+        onClick={() => void deactivateUser()}
+      >
+        Deactivate user
+      </Button>
+      <h2 className="font-bold">Recent transactions</h2>
+      <div className="rounded-xl bg-white p-4">
+        {user.recent_transactions?.length ? (
+          user.recent_transactions.map((transaction) => (
+            <div
+              key={transaction.id}
+              className="flex justify-between border-b py-3"
+            >
+              <span>
+                {transaction.type} · {transaction.status}
+              </span>
+              <span>{formatCurrency(transaction.amount)}</span>
+            </div>
+          ))
+        ) : (
+          <p>No transactions yet</p>
+        )}
+      </div>
+    </Details>
+  );
+}
+
+export default function UserDetails() {
+  const { id = "" } = useParams();
+  const { data, isLoading, error, refetch } = usePlatformUserQuery(id);
+
+  if (isLoading) return <Loading />;
+  if (error) return <QueryError error={error} retry={refetch} />;
+  if (!data) return null;
+
+  return <UserDetailsContent user={data.data} />;
+}
