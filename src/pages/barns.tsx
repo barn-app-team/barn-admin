@@ -3,6 +3,8 @@ import { PlatformList } from "../components/Platform/List";
 import { useBarnsQuery } from "../services/managementApi";
 import formatCurrency from "../util/formatCurrency";
 import { formatDate } from "../util/formatDate";
+import StatusBadge from "../components/StatusBadge";
+import { formatLabel } from "../util/formatLabel";
 const Barns = () => {
   const { filters, requestFilters, change, setPage } = useListFilters();
   const { currentData, isLoading, error, refetch } =
@@ -32,11 +34,11 @@ const Barns = () => {
       detailPath="/barns"
       cells={(barn) => [
         barn.name,
-        barn.type,
+        formatLabel(barn.type),
         barn.creator?.name || "—",
         formatCurrency(barn.target_amount),
         formatCurrency(barn.balance),
-        barn.is_closed ? "Closed" : barn.status,
+        <StatusBadge value={barn.is_closed ? "closed" : barn.status} />,
         formatDate(barn.created_at),
       ]}
     />

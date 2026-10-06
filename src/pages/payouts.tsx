@@ -3,6 +3,8 @@ import { PlatformList } from "../components/Platform/List";
 import { usePlatformPayoutsQuery } from "../services/managementApi";
 import formatCurrency from "../util/formatCurrency";
 import { formatDate } from "../util/formatDate";
+import StatusBadge from "../components/StatusBadge";
+import { formatLabel } from "../util/formatLabel";
 const Payouts = () => {
   const { filters, requestFilters, change, setPage } = useListFilters();
   const { currentData, isLoading, error, refetch } =
@@ -33,12 +35,12 @@ const Payouts = () => {
       cells={(payout) => [
         payout.reference,
         payout.user?.name || "—",
-        payout.provider || "—",
+        payout.provider ? formatLabel(payout.provider) : "—",
         formatCurrency(payout.amount_credited),
         formatCurrency(payout.total_amount),
         formatCurrency(payout.charge),
         formatDate(payout.created_at),
-        payout.status,
+        <StatusBadge value={payout.status} />,
       ]}
     />
   );

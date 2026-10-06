@@ -1,11 +1,14 @@
-import { Button } from "@mantine/core";
+import { Badge, Button } from "@mantine/core";
 import { Link } from "react-router-dom";
+import { IconLock, IconPencil, IconPlus } from "@tabler/icons-react";
 import DataTable from "../components/DataTable";
 import { usePlatformRolesQuery } from "../services/accessApi";
 import Loading from "../components/Loading";
 import { QueryError } from "../components/Platform/QueryError";
 import PageHeader from "../components/PageHeader";
 import { usePermission } from "../app/hooks";
+import TagList from "../components/TagList";
+import { SUPER_ADMIN_ROLE } from "../util/permissions";
 const Roles = () => {
   const canCreateRoles = usePermission("create-roles");
   const canEditRoles = usePermission("edit-roles");
@@ -20,7 +23,11 @@ const Roles = () => {
     <div className="space-y-6">
       <PageHeader title="Roles">
         {canCreate && (
-          <Button component={Link} to="/roles/new">
+          <Button
+            component={Link}
+            to="/roles/new"
+            leftIcon={<IconPlus size={16} aria-hidden="true" />}
+          >
             Create role
           </Button>
         )}
@@ -30,14 +37,31 @@ const Roles = () => {
         headers={["Name", "Permissions", "Actions"]}
         rows={data.data.map((role) => (
           <tr key={role.id}>
-            <td>{role.name}</td>
-            <td>{role.permissions.join(", ") || "None"}</td>
             <td>
-              {canEdit ? (
+              <TagList values={[role.name]} />
+            </td>
+            <td>
+              <Badge color="gray" variant="light" tt="none">
+                {role.permissions.length} permission
+                {role.permissions.length === 1 ? "" : "s"}
+              </Badge>
+            </td>
+            <td>
+              {role.name === SUPER_ADMIN_ROLE ? (
+                <Badge
+                  color="blue"
+                  variant="light"
+                  tt="none"
+                  leftSection={<IconLock size={12} aria-hidden="true" />}
+                >
+                  Protected
+                </Badge>
+              ) : canEdit ? (
                 <Button
                   component={Link}
                   to={`/roles/${role.id}`}
                   variant="subtle"
+                  leftIcon={<IconPencil size={16} aria-hidden="true" />}
                 >
                   Edit
                 </Button>

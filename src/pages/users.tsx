@@ -1,6 +1,7 @@
 import { Button } from "@mantine/core";
 import { Link } from "react-router-dom";
 import { notifications } from "@mantine/notifications";
+import { IconEye, IconRestore } from "@tabler/icons-react";
 import { apiError } from "../util/apiError";
 import { useListFilters } from "../hooks/useListFilters";
 import { PlatformList } from "../components/Platform/List";
@@ -10,6 +11,7 @@ import {
   useRestorePlatformUserMutation,
 } from "../services/managementApi";
 import { usePermission } from "../app/hooks";
+import StatusBadge from "../components/StatusBadge";
 const Users = () => {
   const canEdit = usePermission("edit-users");
   const { filters, requestFilters, change, setPage } = useListFilters();
@@ -39,6 +41,7 @@ const Users = () => {
         "Name",
         "Email",
         "Phone",
+        "Status",
         "Joined",
         "Email verified",
         "KYC verified",
@@ -49,6 +52,7 @@ const Users = () => {
           <Button
             size="xs"
             loading={restoring}
+            leftIcon={<IconRestore size={16} aria-hidden="true" />}
             onClick={() => void restoreUser(user.id)}
           >
             Restore user
@@ -59,6 +63,7 @@ const Users = () => {
             to={`/users/${user.id}`}
             variant="subtle"
             size="xs"
+            leftIcon={<IconEye size={16} aria-hidden="true" />}
           >
             View details
           </Button>
@@ -68,9 +73,19 @@ const Users = () => {
         user.full_name,
         user.email,
         user.phone || "—",
+        <StatusBadge
+          value={user.deleted_at ? "deleted" : "active"}
+          label={user.deleted_at ? "Deactivated" : "Active"}
+        />,
         formatDate(user.created_at),
-        user.email_verified ? "Yes" : "No",
-        user.kyc_verified ? "Yes" : "No",
+        <StatusBadge
+          value={user.email_verified ? "verified" : "unverified"}
+          label={user.email_verified ? "Verified" : "Not verified"}
+        />,
+        <StatusBadge
+          value={user.kyc_verified ? "verified" : "unverified"}
+          label={user.kyc_verified ? "Verified" : "Not verified"}
+        />,
       ]}
     />
   );

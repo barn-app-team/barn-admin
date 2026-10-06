@@ -3,6 +3,8 @@ import { PlatformList } from "../components/Platform/List";
 import { useTransactionsQuery } from "../services/managementApi";
 import formatCurrency from "../util/formatCurrency";
 import { formatDate } from "../util/formatDate";
+import StatusBadge from "../components/StatusBadge";
+import { formatLabel } from "../util/formatLabel";
 const Transactions = () => {
   const { filters, requestFilters, change, setPage } = useListFilters();
   const { currentData, isLoading, error, refetch } =
@@ -32,12 +34,12 @@ const Transactions = () => {
       detailPath="/transactions"
       cells={(transaction) => [
         transaction.user?.name || "—",
-        transaction.channel || "—",
-        transaction.type,
+        transaction.channel ? formatLabel(transaction.channel) : "—",
+        <StatusBadge value={transaction.type} />,
         formatCurrency(transaction.amount),
         transaction.barn?.name || "—",
         formatDate(transaction.created_at),
-        transaction.status,
+        <StatusBadge value={transaction.status} />,
       ]}
     />
   );

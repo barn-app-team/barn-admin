@@ -1,6 +1,7 @@
 import { Button, TextInput } from "@mantine/core";
 import { Link } from "react-router-dom";
 import { useState } from "react";
+import { IconEye, IconShield, IconUserPlus } from "@tabler/icons-react";
 import DataTable from "../components/DataTable";
 import { useAdminsQuery } from "../services/accessApi";
 import Loading from "../components/Loading";
@@ -8,6 +9,8 @@ import { QueryError } from "../components/Platform/QueryError";
 import PageHeader from "../components/PageHeader";
 import { formatDate } from "../util/formatDate";
 import { usePermission } from "../app/hooks";
+import TagList from "../components/TagList";
+import { isSuperAdmin } from "../util/permissions";
 export default function Team() {
   const canViewRoles = usePermission("view-roles");
   const canCreate = usePermission("create-admins") && canViewRoles;
@@ -25,7 +28,11 @@ export default function Team() {
     <div className="space-y-6">
       <PageHeader title="Team admins">
         {canCreate && (
-          <Button component={Link} to="/teams/new">
+          <Button
+            component={Link}
+            to="/teams/new"
+            leftIcon={<IconUserPlus size={16} aria-hidden="true" />}
+          >
             Add admin
           </Button>
         )}
@@ -45,7 +52,9 @@ export default function Team() {
           <tr key={admin.id}>
             <td>{admin.name}</td>
             <td>{admin.email}</td>
-            <td>{admin.roles.join(", ") || "Unassigned"}</td>
+            <td>
+              <TagList values={admin.roles} emptyLabel="Unassigned" />
+            </td>
             <td>{admin.created_at ? formatDate(admin.created_at) : "—"}</td>
             <td>
               {canEdit ? (
@@ -53,8 +62,15 @@ export default function Team() {
                   component={Link}
                   to={`/teams/${admin.id}`}
                   variant="subtle"
+                  leftIcon={
+                    isSuperAdmin(admin) ? (
+                      <IconEye size={16} aria-hidden="true" />
+                    ) : (
+                      <IconShield size={16} aria-hidden="true" />
+                    )
+                  }
                 >
-                  Manage roles
+                  {isSuperAdmin(admin) ? "View details" : "Manage roles"}
                 </Button>
               ) : (
                 "—"
