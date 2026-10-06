@@ -1,13 +1,9 @@
 import { Button } from "@mantine/core";
-import { Link, useRouteError } from "react-router-dom";
+import { isRouteErrorResponse, Link, useRouteError } from "react-router-dom";
 
 export default function ErrorPage() {
   const error = useRouteError();
-  const notFound =
-    typeof error === "object" &&
-    error !== null &&
-    "status" in error &&
-    error.status === 404;
+  const notFound = isRouteErrorResponse(error) && error.status === 404;
 
   return (
     <main
