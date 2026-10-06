@@ -1,6 +1,6 @@
 import { Button, Paper, PasswordInput, Stack, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconAt } from "@tabler/icons-react";
+import { IconAt, IconLogin } from "@tabler/icons-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch } from "../app/hooks";
@@ -45,7 +45,7 @@ const Login = () => {
         className="flex min-h-[calc(100vh-69px)] items-center justify-center p-4"
         tabIndex={-1}
       >
-        <Paper className="w-full max-w-lg" p="xl" radius="md" shadow="sm">
+        <Paper className="admin-panel w-full max-w-lg" p="xl" radius="md">
           <div className="mb-6 text-center">
             <h1 className="text-2xl font-bold">Sign in</h1>
             <p className="mt-2 text-sm text-gray-500">
@@ -78,7 +78,12 @@ const Login = () => {
                   updateCredential("password", event.currentTarget.value)
                 }
               />
-              <Button type="submit" loading={isLoading} fullWidth>
+              <Button
+                type="submit"
+                loading={isLoading}
+                leftIcon={<IconLogin size={16} aria-hidden="true" />}
+                fullWidth
+              >
                 Sign in
               </Button>
             </Stack>

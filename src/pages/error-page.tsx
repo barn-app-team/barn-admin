@@ -1,4 +1,5 @@
 import { Button } from "@mantine/core";
+import { IconHome } from "@tabler/icons-react";
 import { isRouteErrorResponse, Link, useRouteError } from "react-router-dom";
 
 export default function ErrorPage() {
@@ -23,7 +24,12 @@ export default function ErrorPage() {
             ? "The page you requested does not exist."
             : "Reload the page or return to the dashboard."}
         </p>
-        <Button component={Link} to="/" className="mt-6">
+        <Button
+          component={Link}
+          to="/"
+          className="mt-6"
+          leftIcon={<IconHome size={16} aria-hidden="true" />}
+        >
           Return to dashboard
         </Button>
       </div>

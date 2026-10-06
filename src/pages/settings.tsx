@@ -1,5 +1,6 @@
 import { Button, PasswordInput, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { IconDeviceFloppy, IconKey } from "@tabler/icons-react";
 import { useState } from "react";
 import Loading from "../components/Loading";
 import { QueryError } from "../components/Platform/QueryError";
@@ -62,7 +63,7 @@ function AccountForms({ admin }: AccountFormsProps) {
       <h1 className="text-xl font-bold">Account settings</h1>
       <form
         onSubmit={(event) => void saveProfile(event)}
-        className="space-y-4 rounded-xl bg-white p-6"
+        className="admin-panel space-y-4 p-6"
       >
         <h2 className="font-bold">Profile</h2>
         <TextInput
@@ -87,13 +88,17 @@ function AccountForms({ admin }: AccountFormsProps) {
             updateProfileField("email", event.currentTarget.value)
           }
         />
-        <Button type="submit" loading={isLoading}>
+        <Button
+          type="submit"
+          loading={isLoading}
+          leftIcon={<IconDeviceFloppy size={16} aria-hidden="true" />}
+        >
           Save profile
         </Button>
       </form>
       <form
         onSubmit={(event) => void changePassword(event)}
-        className="space-y-4 rounded-xl bg-white p-6"
+        className="admin-panel space-y-4 p-6"
       >
         <h2 className="font-bold">Change password</h2>
         <PasswordInput
@@ -114,7 +119,11 @@ function AccountForms({ admin }: AccountFormsProps) {
           value={confirmation}
           onChange={(event) => setConfirmation(event.currentTarget.value)}
         />
-        <Button type="submit" loading={isLoading}>
+        <Button
+          type="submit"
+          loading={isLoading}
+          leftIcon={<IconKey size={16} aria-hidden="true" />}
+        >
           Change password
         </Button>
       </form>

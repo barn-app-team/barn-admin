@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button, MultiSelect, PasswordInput, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { IconUserPlus } from "@tabler/icons-react";
 import { useNavigate } from "react-router-dom";
 import {
   usePlatformRolesQuery,
@@ -10,6 +11,7 @@ import { QueryError } from "../components/Platform/QueryError";
 import Loading from "../components/Loading";
 import { apiError } from "../util/apiError";
 import PageHeader from "../components/PageHeader";
+import { formatLabel } from "../util/formatLabel";
 
 type AdminForm = {
   name: string;
@@ -59,7 +61,7 @@ export default function CreateAdmin() {
       <PageHeader title="Add team admin" backTo="/teams" />
       <form
         onSubmit={(event) => void save(event)}
-        className="space-y-4 rounded-xl bg-white p-6"
+        className="admin-panel space-y-4 p-6"
       >
         <TextInput
           name="name"
@@ -106,11 +108,20 @@ export default function CreateAdmin() {
           label="Roles"
           data={data.data
             .filter((role) => role.guard_name === "admin")
-            .map((role) => role.name)}
+            .map((role) => ({
+              value: role.name,
+              label: formatLabel(role.name),
+            }))}
           value={form.roles}
           onChange={(roles) => updateField("roles", roles)}
+          withinPortal
+          dropdownPosition="bottom"
         />
-        <Button type="submit" loading={saving}>
+        <Button
+          type="submit"
+          loading={saving}
+          leftIcon={<IconUserPlus size={16} aria-hidden="true" />}
+        >
           Create admin
         </Button>
       </form>
