@@ -1,4 +1,5 @@
 import { ScrollArea, Table } from "@mantine/core";
+import { IconInbox } from "@tabler/icons-react";
 import type { ReactElement } from "react";
 
 type DataTableProps = {
@@ -9,8 +10,13 @@ type DataTableProps = {
 
 export default function DataTable({ label, headers, rows }: DataTableProps) {
   return (
-    <ScrollArea className="rounded-lg border bg-white">
-      <Table aria-label={label} horizontalSpacing="md" verticalSpacing="md">
+    <ScrollArea className="admin-panel">
+      <Table
+        aria-label={label}
+        horizontalSpacing="md"
+        verticalSpacing="md"
+        highlightOnHover
+      >
         <thead className="bg-gray-50">
           <tr>
             {headers.map((header) => (
@@ -27,7 +33,14 @@ export default function DataTable({ label, headers, rows }: DataTableProps) {
                 colSpan={headers.length}
                 className="py-10 text-center text-gray-500"
               >
-                No results found
+                <div className="flex flex-col items-center gap-2">
+                  <IconInbox
+                    size={28}
+                    className="text-gray-400"
+                    aria-hidden="true"
+                  />
+                  <span>No results found</span>
+                </div>
               </td>
             </tr>
           )}

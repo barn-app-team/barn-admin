@@ -1,4 +1,5 @@
 import { Button } from "@mantine/core";
+import { IconEye } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { ListFilters, PageData } from "../../services/platformTypes";
@@ -62,7 +63,10 @@ export function PlatformList<T extends { id: string }>({
         channels={channels}
         showAmounts={amounts}
       />
-      <p className="text-sm text-gray-500">{pagination.total} results</p>
+      <p className="text-sm text-gray-500">
+        {pagination.total.toLocaleString("en-NG")} result
+        {pagination.total === 1 ? "" : "s"}
+      </p>
       <DataTable
         label={title}
         headers={[...columns, "Actions"]}
@@ -80,6 +84,7 @@ export function PlatformList<T extends { id: string }>({
                   to={`${detailPath}/${item.id}`}
                   variant="subtle"
                   size="xs"
+                  leftIcon={<IconEye size={16} aria-hidden="true" />}
                 >
                   View details
                 </Button>

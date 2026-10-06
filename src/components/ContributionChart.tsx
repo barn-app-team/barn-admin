@@ -44,7 +44,7 @@ const ContributionChart = ({ chart }: { chart: DashboardData["chart"] }) => {
     },
   };
   return (
-    <div className="rounded-xl bg-white p-4">
+    <div className="admin-panel p-4">
       <Bar
         role="img"
         aria-label="Monthly user registrations, barns created, and total contributions"

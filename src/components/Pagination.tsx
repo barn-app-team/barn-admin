@@ -1,4 +1,5 @@
 import { Button } from "@mantine/core";
+import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import type { PaginationMetadata } from "../services/platformTypes";
 
 type PaginationProps = {
@@ -19,6 +20,7 @@ export default function Pagination({
     >
       <Button
         variant="outline"
+        leftIcon={<IconChevronLeft size={16} aria-hidden="true" />}
         disabled={pagination.current_page <= 1}
         onClick={() => onPageChange(pagination.current_page - 1)}
       >
@@ -29,6 +31,7 @@ export default function Pagination({
       </span>
       <Button
         variant="outline"
+        rightIcon={<IconChevronRight size={16} aria-hidden="true" />}
         disabled={!pagination.has_more}
         onClick={() => onPageChange(pagination.current_page + 1)}
       >

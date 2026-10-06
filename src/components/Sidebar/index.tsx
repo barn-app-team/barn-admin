@@ -33,7 +33,7 @@ function Sidebar({ opened, onClose }: SidebarProps) {
       <aside
         id="primary-navigation"
         aria-label="Primary navigation"
-        className={`fixed inset-y-0 left-0 z-30 w-[280px] border-r bg-white md:sticky md:top-0 md:block ${
+        className={`fixed inset-y-0 left-0 z-30 w-[280px] border-r border-gray-200 bg-white md:sticky md:top-0 md:block ${
           opened ? "block" : "hidden"
         }`}
       >
@@ -45,7 +45,7 @@ function Sidebar({ opened, onClose }: SidebarProps) {
             </Link>
             <button
               type="button"
-              className="rounded p-2 text-gray-500 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:outline-none md:hidden"
+              className="rounded p-2 text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 md:hidden"
               onClick={onClose}
               aria-label="Close navigation"
             >
@@ -74,7 +74,7 @@ function Sidebar({ opened, onClose }: SidebarProps) {
             </nav>
           </ScrollArea>
 
-          <div className="border-t">
+          <div className="border-t border-gray-200">
             <UserButton
               name={user.name}
               email={user.email}

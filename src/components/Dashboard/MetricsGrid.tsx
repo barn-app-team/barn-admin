@@ -29,8 +29,8 @@ export default function MetricsGrid({ metrics }: MetricsGridProps) {
       className="grid gap-6 lg:grid-cols-3"
     >
       {cards.map((card) => (
-        <article key={card.label} className="rounded-xl bg-white p-4 py-6">
-          <p className="text-xs text-gray-400">{card.label}</p>
+        <article key={card.label} className="admin-panel p-6">
+          <p className="text-sm font-medium text-gray-500">{card.label}</p>
           <p className="pt-2 text-2xl font-bold">
             {card.value.toLocaleString("en-NG")}
           </p>

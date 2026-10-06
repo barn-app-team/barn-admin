@@ -16,7 +16,16 @@ ReactDOM.createRoot(root).render(
     <MantineProvider
       withGlobalStyles
       withNormalizeCSS
-      theme={{ fontFamily: "ui-sans-serif, system-ui, sans-serif" }}
+      theme={{
+        fontFamily: "ui-sans-serif, system-ui, sans-serif",
+        shadows: {
+          xs: "none",
+          sm: "none",
+          md: "none",
+          lg: "none",
+          xl: "none",
+        },
+      }}
     >
       <Provider store={store}>
         <Notifications />

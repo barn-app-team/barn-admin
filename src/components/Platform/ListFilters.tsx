@@ -1,5 +1,6 @@
 import { NumberInput, Select, TextInput } from "@mantine/core";
 import type { ListFilters } from "../../services/platformTypes";
+import { formatLabel } from "../../util/formatLabel";
 
 type ListFiltersProps = {
   resourceName: string;
@@ -23,7 +24,7 @@ export default function ListFiltersBar({
   const amount = (value: number | "") => (value === "" ? undefined : value);
 
   return (
-    <div className="flex flex-wrap items-end gap-4">
+    <div className="admin-panel grid items-end gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       <TextInput
         name="search"
         autoComplete="off"
@@ -36,33 +37,48 @@ export default function ListFiltersBar({
         <Select
           name="status"
           clearable
-          data={[...statuses]}
+          data={statuses.map((status) => ({
+            value: status,
+            label: formatLabel(status),
+          }))}
           label="Status"
           placeholder="All"
           value={filters.status ?? null}
           onChange={(status) => onChange({ status })}
+          withinPortal
+          dropdownPosition="bottom"
         />
       )}
       {types.length > 0 && (
         <Select
           name="type"
           clearable
-          data={[...types]}
+          data={types.map((type) => ({
+            value: type,
+            label: formatLabel(type),
+          }))}
           label="Type"
           placeholder="All"
           value={filters.type ?? null}
           onChange={(type) => onChange({ type })}
+          withinPortal
+          dropdownPosition="bottom"
         />
       )}
       {channels.length > 0 && (
         <Select
           name="channel"
           clearable
-          data={[...channels]}
+          data={channels.map((channel) => ({
+            value: channel,
+            label: formatLabel(channel),
+          }))}
           label="Channel"
           placeholder="All"
           value={filters.channel ?? null}
           onChange={(channel) => onChange({ channel })}
+          withinPortal
+          dropdownPosition="bottom"
         />
       )}
       {showAmounts && (

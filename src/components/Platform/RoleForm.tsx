@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button, Checkbox, TextInput } from "@mantine/core";
 import { useNavigate } from "react-router-dom";
 import { notifications } from "@mantine/notifications";
+import { IconDeviceFloppy } from "@tabler/icons-react";
 import {
   usePlatformPermissionsQuery,
   useCreatePlatformRoleMutation,
@@ -13,6 +14,7 @@ import Loading from "../Loading";
 import { QueryError } from "./QueryError";
 import { apiError } from "../../util/apiError";
 import PageHeader from "../PageHeader";
+import { formatLabel } from "../../util/formatLabel";
 
 export default function RoleForm({ role }: { role?: PlatformRole }) {
   const navigate = useNavigate();
@@ -53,7 +55,7 @@ export default function RoleForm({ role }: { role?: PlatformRole }) {
       />
       <form
         onSubmit={(event) => void save(event)}
-        className="space-y-6 rounded-xl bg-white p-6"
+        className="admin-panel space-y-6 p-6"
       >
         <TextInput
           name="role_name"
@@ -67,13 +69,16 @@ export default function RoleForm({ role }: { role?: PlatformRole }) {
         <h2 className="font-bold">Permissions</h2>
         <div className="grid gap-6 md:grid-cols-2">
           {Object.entries(data.data).map(([group, permissions]) => (
-            <fieldset key={group} className="space-y-3 rounded-lg border p-4">
-              <legend className="px-2 capitalize">{group}</legend>
+            <fieldset
+              key={group}
+              className="space-y-3 rounded-lg border border-gray-200 p-4"
+            >
+              <legend className="px-2 font-medium">{formatLabel(group)}</legend>
               {permissions.map((permission) => (
                 <Checkbox
                   key={permission}
                   name="permissions"
-                  label={permission}
+                  label={formatLabel(permission)}
                   checked={selected.includes(permission)}
                   onChange={(event) => {
                     const checked = event.currentTarget.checked;
@@ -88,7 +93,11 @@ export default function RoleForm({ role }: { role?: PlatformRole }) {
             </fieldset>
           ))}
         </div>
-        <Button type="submit" loading={isSaving}>
+        <Button
+          type="submit"
+          loading={isSaving}
+          leftIcon={<IconDeviceFloppy size={16} aria-hidden="true" />}
+        >
           Save role
         </Button>
       </form>

@@ -1,4 +1,5 @@
 import { Alert, Button } from "@mantine/core";
+import { IconRefresh } from "@tabler/icons-react";
 import { apiError } from "../../util/apiError";
 export const QueryError = ({
   error,
@@ -13,6 +14,7 @@ export const QueryError = ({
       variant="outline"
       color="red"
       className="mt-3"
+      leftIcon={<IconRefresh size={16} aria-hidden="true" />}
       onClick={() => retry()}
     >
       Try again

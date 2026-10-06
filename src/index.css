@@ -29,6 +29,12 @@ main {
   min-width: 0;
 }
 
+.admin-panel {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
 .outlet-container {
   margin: 0 auto;
   max-width: 1200px;
@@ -44,7 +50,13 @@ main {
 .mantine-Input-input:focus,
 .mantine-Input-input:focus-within {
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 2px rgb(66 133 244 / 20%);
+  box-shadow: none;
+  outline: 2px solid rgb(66 133 244 / 30%);
+  outline-offset: 1px;
+}
+
+.mantine-Modal-inner {
+  overscroll-behavior: contain;
 }
 
 th,

@@ -1,4 +1,5 @@
 import { Button } from "@mantine/core";
+import { IconArrowLeft } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
@@ -16,12 +17,20 @@ export default function PageHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
       <h1 className="text-xl font-bold">{title}</h1>
-      {backTo ? (
-        <Button component={Link} to={backTo} variant="outline">
-          Back
-        </Button>
-      ) : (
-        children
+      {(children || backTo) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {children}
+          {backTo && (
+            <Button
+              component={Link}
+              to={backTo}
+              variant="outline"
+              leftIcon={<IconArrowLeft size={16} aria-hidden="true" />}
+            >
+              Back
+            </Button>
+          )}
+        </div>
       )}
     </div>
   );

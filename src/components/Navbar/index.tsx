@@ -1,8 +1,9 @@
 import { Menu } from "@mantine/core";
-import { IconMenu2, IconUserCircle } from "@tabler/icons-react";
+import { IconLogout, IconMenu2, IconUserCircle } from "@tabler/icons-react";
 import { useLocation } from "react-router-dom";
 import { useCurrentAdmin } from "../../app/hooks";
 import useAdminLogout from "../../hooks/useAdminLogout";
+import TagList from "../TagList";
 
 const sectionTitles: Record<string, string> = {
   barns: "Barns",
@@ -31,12 +32,12 @@ const Navbar = ({ navigationOpen, onOpenNavigation }: NavbarProps) => {
   const { signOut, isLoading } = useAdminLogout();
 
   return (
-    <header className="sticky top-0 z-20 border-b bg-white">
+    <header className="sticky top-0 z-20 border-b border-gray-200 bg-white">
       <div className="flex h-[68px] items-center justify-between px-5 lg:px-8">
         <div className="flex items-center gap-4">
           <button
             type="button"
-            className="rounded p-2 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:outline-none md:hidden"
+            className="rounded p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 md:hidden"
             onClick={onOpenNavigation}
             aria-label="Open navigation"
             aria-controls="primary-navigation"
@@ -47,12 +48,12 @@ const Navbar = ({ navigationOpen, onOpenNavigation }: NavbarProps) => {
           <h1 className="text-lg font-semibold">{pageTitle(pathname)}</h1>
         </div>
 
-        <Menu shadow="md" width={260} position="bottom-end">
+        <Menu shadow="none" width={260} position="bottom-end">
           <Menu.Target>
             <button
               type="button"
               aria-label="Admin account"
-              className="rounded-full p-1 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:outline-none"
+              className="rounded-full p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
             >
               <IconUserCircle
                 size={32}
@@ -63,13 +64,16 @@ const Navbar = ({ navigationOpen, onOpenNavigation }: NavbarProps) => {
           </Menu.Target>
           <Menu.Dropdown>
             <Menu.Label>{user.name}</Menu.Label>
-            <Menu.Item>{user.email}</Menu.Item>
-            <Menu.Item>
-              Roles: {user.roles.join(", ") || "Unassigned"}
-            </Menu.Item>
+            <div className="space-y-3 px-3 pb-3">
+              <p className="truncate text-sm text-gray-600" title={user.email}>
+                {user.email}
+              </p>
+              <TagList values={user.roles} emptyLabel="Unassigned" />
+            </div>
             <Menu.Divider />
             <Menu.Item
               color="red"
+              icon={<IconLogout size={16} aria-hidden="true" />}
               disabled={isLoading}
               onClick={() => void signOut()}
             >

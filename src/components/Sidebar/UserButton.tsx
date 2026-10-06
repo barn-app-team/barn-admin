@@ -12,7 +12,7 @@ type UserButtonProps = {
 const UserButton = ({ name, email, loading, onLogout }: UserButtonProps) => {
   return (
     <UnstyledButton
-      className="flex w-full items-center justify-between p-4 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none focus-visible:ring-inset"
+      className="flex w-full items-center justify-between p-4 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-500"
       disabled={loading}
       onClick={onLogout}
       aria-label="Log out"
