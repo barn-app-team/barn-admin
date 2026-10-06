@@ -52,6 +52,7 @@ export const api = createApi({
     "Profile",
     "Role",
     "Team",
+    "Config",
   ],
   endpoints: () => ({}),
 });

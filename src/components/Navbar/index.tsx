@@ -6,6 +6,7 @@ import useAdminLogout from "../../hooks/useAdminLogout";
 
 const sectionTitles: Record<string, string> = {
   barns: "Barns",
+  configs: "System Configurations",
   payouts: "Payouts",
   roles: "Roles",
   settings: "Settings",

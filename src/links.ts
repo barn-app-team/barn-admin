@@ -44,6 +44,12 @@ export const mainLinks: NavigationItem[] = [
     permission: "view-roles",
   },
   { label: "Team", icon: IconUsers, link: "/teams", permission: "view-admins" },
+  {
+    label: "System configs",
+    icon: IconSettings,
+    link: "/configs",
+    permission: "view-system-configs",
+  },
 ];
 
 export const accountLinks: NavigationItem[] = [

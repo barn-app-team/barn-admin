@@ -15,6 +15,7 @@ import type {
   PlatformTransaction,
   PlatformUser,
   PlatformUserDetails,
+  SystemConfig,
 } from "./platformTypes";
 
 const managementApi = api.injectEndpoints({
@@ -169,6 +170,39 @@ const managementApi = api.injectEndpoints({
         "Dashboard",
       ],
     }),
+    systemConfigs: builder.query<SystemConfig[], void>({
+      query: () => `${MANAGEMENT_API_PATH}/configs`,
+      providesTags: [{ type: "Config", id: "LIST" }],
+    }),
+    createSystemConfig: builder.mutation<
+      SystemConfig,
+      Pick<SystemConfig, "key" | "value">
+    >({
+      query: (body) => ({
+        url: `${MANAGEMENT_API_PATH}/configs`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: [{ type: "Config", id: "LIST" }],
+    }),
+    updateSystemConfig: builder.mutation<
+      SystemConfig,
+      Pick<SystemConfig, "id" | "value">
+    >({
+      query: ({ id, value }) => ({
+        url: `${MANAGEMENT_API_PATH}/configs/${id}`,
+        method: "PUT",
+        body: { value },
+      }),
+      invalidatesTags: [{ type: "Config", id: "LIST" }],
+    }),
+    deleteSystemConfig: builder.mutation<{ message: string }, number>({
+      query: (id) => ({
+        url: `${MANAGEMENT_API_PATH}/configs/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: [{ type: "Config", id: "LIST" }],
+    }),
   }),
 });
 
@@ -188,4 +222,8 @@ export const {
   usePlatformPayoutQuery,
   useApprovePlatformPayoutMutation,
   useRejectPlatformPayoutMutation,
+  useSystemConfigsQuery,
+  useCreateSystemConfigMutation,
+  useUpdateSystemConfigMutation,
+  useDeleteSystemConfigMutation,
 } = managementApi;
