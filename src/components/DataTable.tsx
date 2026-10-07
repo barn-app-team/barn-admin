@@ -6,9 +6,15 @@ type DataTableProps = {
   label: string;
   headers: readonly string[];
   rows: readonly ReactElement[];
+  emptyMessage?: string;
 };
 
-export default function DataTable({ label, headers, rows }: DataTableProps) {
+export default function DataTable({
+  label,
+  headers,
+  rows,
+  emptyMessage = "No results found",
+}: DataTableProps) {
   return (
     <ScrollArea className="admin-panel">
       <Table
@@ -39,7 +45,7 @@ export default function DataTable({ label, headers, rows }: DataTableProps) {
                     className="text-gray-400"
                     aria-hidden="true"
                   />
-                  <span>No results found</span>
+                  <span>{emptyMessage}</span>
                 </div>
               </td>
             </tr>

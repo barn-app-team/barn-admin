@@ -27,6 +27,7 @@ import { usePermission } from "../app/hooks";
 import ConfirmationDialog from "../components/ConfirmationDialog";
 import StatusBadge from "../components/StatusBadge";
 import { formatLabel } from "../util/formatLabel";
+import DataTable from "../components/DataTable";
 
 type UserForm = {
   first_name: string;
@@ -227,24 +228,21 @@ function UserDetailsContent({ user }: { user: PlatformUserDetails }) {
         from the users list.
       </ConfirmationDialog>
       <h2 className="font-bold">Recent transactions</h2>
-      <div className="admin-panel p-4">
-        {user.recent_transactions.length ? (
-          user.recent_transactions.map((transaction) => (
-            <div
-              key={transaction.id}
-              className="flex justify-between border-b border-gray-200 py-3 last:border-b-0"
-            >
-              <div className="flex items-center gap-2">
-                <span>{formatLabel(transaction.type)}</span>
-                <StatusBadge value={transaction.status} />
-              </div>
-              <span>{formatCurrency(transaction.amount)}</span>
-            </div>
-          ))
-        ) : (
-          <p>No transactions yet</p>
-        )}
-      </div>
+      <DataTable
+        label="Recent transactions"
+        headers={["Type", "Amount", "Status", "Date"]}
+        emptyMessage="No transactions yet"
+        rows={user.recent_transactions.map((transaction) => (
+          <tr key={transaction.id}>
+            <td className="font-medium">{formatLabel(transaction.type)}</td>
+            <td>{formatCurrency(transaction.amount)}</td>
+            <td>
+              <StatusBadge value={transaction.status} />
+            </td>
+            <td>{formatDate(transaction.created_at, true)}</td>
+          </tr>
+        ))}
+      />
     </Details>
   );
 }

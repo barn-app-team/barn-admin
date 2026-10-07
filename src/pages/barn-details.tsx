@@ -17,6 +17,7 @@ import { usePermission } from "../app/hooks";
 import ConfirmationDialog from "../components/ConfirmationDialog";
 import StatusBadge from "../components/StatusBadge";
 import { formatLabel } from "../util/formatLabel";
+import DataTable from "../components/DataTable";
 const BarnDetails = () => {
   const canEdit = usePermission("edit-barns");
   const { id = "" } = useParams();
@@ -98,25 +99,27 @@ const BarnDetails = () => {
           : "Activate this barn and make it available again?"}
       </ConfirmationDialog>
       <h2 className="font-bold">Contributions</h2>
-      <div className="admin-panel p-4">
-        {barn.contributions.length ? (
-          barn.contributions.map((contribution) => (
-            <div
-              key={contribution.id}
-              className="flex justify-between border-b border-gray-200 py-3 last:border-b-0"
-            >
-              <span>
-                {contribution.is_anonymous
-                  ? "Anonymous"
-                  : contribution.user?.name || "Unknown user"}
-              </span>
-              <span>{formatCurrency(contribution.amount)}</span>
-            </div>
-          ))
-        ) : (
-          <p>No contributions yet</p>
-        )}
-      </div>
+      <DataTable
+        label="Contributions"
+        headers={["Contributor", "Email", "Amount", "Date"]}
+        emptyMessage="No contributions yet"
+        rows={barn.contributions.map((contribution) => (
+          <tr key={contribution.id}>
+            <td className="font-medium">
+              {contribution.is_anonymous
+                ? "Anonymous"
+                : contribution.user?.name || "Unknown user"}
+            </td>
+            <td>
+              {contribution.is_anonymous
+                ? "—"
+                : contribution.user?.email || "—"}
+            </td>
+            <td>{formatCurrency(contribution.amount)}</td>
+            <td>{formatDate(contribution.created_at, true)}</td>
+          </tr>
+        ))}
+      />
     </Details>
   );
 };
